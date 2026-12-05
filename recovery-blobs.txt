@@ -1,0 +1,38 @@
+# Stock vendor blobs for recovery decryption, copied by tools/import-blobs.sh
+# from the LineageOS vendor tree (vendor/oneplus/sm8350-common/proprietary,
+# extracted from stock by the LineageOS extract-files.py). Proprietary: never
+# committed here.
+#
+# Format: <path in the vendor tree>:<path in the recovery root>
+# Services run from /system/bin (device/qcom/twrp-common); libraries load
+# from /vendor/lib64. The library set is the NEEDED closure of the services
+# inside vendor/lib64, plus the qseecomd listener libraries it dlopen()s.
+
+# QSEECom
+vendor/bin/qseecomd:system/bin/qseecomd
+vendor/lib64/libQSEEComAPI.so:vendor/lib64/libQSEEComAPI.so
+vendor/lib64/libdrmfs.so:vendor/lib64/libdrmfs.so
+vendor/lib64/libdiag.so:vendor/lib64/libdiag.so
+# qseecomd listeners
+vendor/lib64/libGPreqcancel.so:vendor/lib64/libGPreqcancel.so
+vendor/lib64/libGPreqcancel_svc.so:vendor/lib64/libGPreqcancel_svc.so
+vendor/lib64/libdrmtime.so:vendor/lib64/libdrmtime.so
+vendor/lib64/libops.so:vendor/lib64/libops.so
+vendor/lib64/libqisl.so:vendor/lib64/libqisl.so
+vendor/lib64/librpmb.so:vendor/lib64/librpmb.so
+vendor/lib64/libspl.so:vendor/lib64/libspl.so
+vendor/lib64/libssd.so:vendor/lib64/libssd.so
+vendor/lib64/libtime_genoff.so:vendor/lib64/libtime_genoff.so
+
+# Keymaster 4.1
+vendor/bin/hw/android.hardware.keymaster@4.1-service-qti:system/bin/android.hardware.keymaster@4.1-service-qti
+vendor/lib64/libkeymasterdeviceutils.so:vendor/lib64/libkeymasterdeviceutils.so
+vendor/lib64/libkeymasterprovision.so:vendor/lib64/libkeymasterprovision.so
+vendor/lib64/libkeymasterutils.so:vendor/lib64/libkeymasterutils.so
+vendor/lib64/libqtikeymaster4.so:vendor/lib64/libqtikeymaster4.so
+vendor/lib64/libqcbor.so:vendor/lib64/libqcbor.so
+vendor/lib64/libspcom.so:vendor/lib64/libspcom.so
+
+# Gatekeeper 1.0
+vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti:system/bin/android.hardware.gatekeeper@1.0-service-qti
+vendor/lib64/hw/android.hardware.gatekeeper@1.0-impl-qti.so:vendor/lib64/hw/android.hardware.gatekeeper@1.0-impl-qti.so

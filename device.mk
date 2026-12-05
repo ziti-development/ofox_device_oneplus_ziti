@@ -36,6 +36,11 @@ PRODUCT_PACKAGES += \
     android.hardware.fastboot-service.example_recovery \
     fastbootd
 
+# Decryption (device/qcom/twrp-common)
+PRODUCT_PACKAGES += \
+    qcom_decrypt \
+    qcom_decrypt_fbe
+
 # First-stage fstab in the vendor_boot ramdisk (LineageOS
 # fstab.default.vendor_ramdisk). The vendor_boot this tree builds is also the
 # one the ROM boots with, so it carries the ROM's first-stage fstab.

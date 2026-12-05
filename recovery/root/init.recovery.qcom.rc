@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The LineageOS recovery init files are installed unchanged to
+# /system/etc/init (see device.mk). This file only adds the twrp-common
+# decryption services; with the import already present, twrp-common does not
+# edit it at build time.
+
+import /init.recovery.qcom_decrypt.rc

@@ -1,0 +1,26 @@
+<!--
+    SPDX-License-Identifier: Apache-2.0
+
+    HALs the recovery decryption services register. Each entry is the same as
+    in device/oneplus/sm8350-common/vintf/manifest.xml (tools/check-sync.py).
+-->
+<manifest version="2.0" type="device">
+    <hal format="hidl">
+        <name>android.hardware.gatekeeper</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IGatekeeper</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.keymaster</name>
+        <transport>hwbinder</transport>
+        <version>4.1</version>
+        <interface>
+            <name>IKeymasterDevice</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+</manifest>

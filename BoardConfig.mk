@@ -135,10 +135,33 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_
 # Recovery
 #
 
-TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH)
+# prebuilt/recovery/root holds the decryption blobs (tools/import-blobs.sh)
+TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH) $(DEVICE_PATH)/prebuilt
 
 TARGET_OTA_ASSERT_DEVICE := ziti
 TARGET_NO_BOOTLOADER := true
+
+# Decryption: FBE v2 with wrapped keys and metadata encryption, as in
+# lineage/fstab.default. Keymaster 4.1 and gatekeeper run from the stock
+# vendor blobs.
+BOARD_USES_QCOM_FBE_DECRYPTION := true
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
+TW_USE_FSCRYPT_POLICY := 2
+
+TARGET_RECOVERY_DEVICE_MODULES += \
+    android.hardware.gatekeeper@1.0 \
+    android.hardware.keymaster@4.0 \
+    android.hardware.keymaster@4.1 \
+    libion \
+    libxml2
+RECOVERY_LIBRARY_SOURCE_FILES += \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.gatekeeper@1.0.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.keymaster@4.0.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.keymaster@4.1.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libion.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libxml2.so
 
 # Display: panel0 backlight with the 0-4095 range of the Ziti panels
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
