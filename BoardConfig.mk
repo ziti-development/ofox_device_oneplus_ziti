@@ -1,0 +1,164 @@
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# OrangeFox recovery for the OnePlus Nord CE 3 5G (ziti, CPH2569).
+#
+# The first part repeats the LineageOS device tree
+# (device/oneplus/sm8350-common/BoardConfigCommon.mk and
+# device/oneplus/ziti/BoardConfig.mk) with the same values, because the
+# vendor_boot built here is the one the ROM boots with. tools/check-sync.py
+# compares every variable; change them in the LineageOS tree first.
+#
+
+DEVICE_PATH := device/oneplus/ziti
+
+#
+# LineageOS device tree
+#
+
+# A/B
+AB_OTA_UPDATER := true
+
+AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    odm \
+    product \
+    system \
+    system_ext \
+    vbmeta \
+    vbmeta_system \
+    vbmeta_vendor \
+    vendor \
+    vendor_boot
+
+# Architecture
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-2a-dotprod
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_VARIANT := cortex-a76
+
+TARGET_2ND_ARCH := arm
+# LineageOS: armv8-2a. The OrangeFox build/make lists cortex-a76 as ARMv8-A
+# only for the 32-bit arch and rejects armv8-2a (combo/TARGET_linux-arm.mk).
+TARGET_2ND_ARCH_VARIANT := armv8-a
+TARGET_2ND_CPU_ABI := armeabi-v7a
+TARGET_2ND_CPU_ABI2 := armeabi
+TARGET_2ND_CPU_VARIANT := cortex-a76
+
+# Bootloader
+TARGET_BOOTLOADER_BOARD_NAME := lahaina
+
+# Kernel
+BOARD_BOOT_HEADER_VERSION := 3
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_CMDLINE := \
+    androidboot.hardware=qcom \
+    androidboot.memcg=1 \
+    androidboot.usbcontroller=a600000.dwc3 \
+    cgroup.memory=nokmem,nosocket \
+    loop.max_part=7 \
+    lpm_levels.sleep_disabled=1 \
+    pcie_ports=compat \
+    service_locator.enable=1 \
+    swiotlb=0 \
+    ip6table_raw.raw_before_defrag=1 \
+    iptable_raw.raw_before_defrag=1
+BOARD_KERNEL_IMAGE_NAME := Image
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_KERNEL_SEPARATED_DTBO := true
+BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_RAMDISK_USE_LZ4 := true
+
+# Platform
+BOARD_USES_QCOM_HARDWARE := true
+TARGET_BOARD_PLATFORM := lahaina
+
+# Metadata
+BOARD_USES_METADATA_PARTITION := true
+
+# Partitions
+BOARD_BOOTIMAGE_PARTITION_SIZE := 201326592
+BOARD_DTBOIMG_PARTITION_SIZE := 25165824
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 201326592
+BOARD_ONEPLUS_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor
+BOARD_ONEPLUS_DYNAMIC_PARTITIONS_SIZE := 14491320320 # BOARD_SUPER_PARTITION_SIZE - 4MB
+BOARD_SUPER_PARTITION_GROUPS := oneplus_dynamic_partitions
+BOARD_SUPER_PARTITION_SIZE := 14495514624
+BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
+# Not repeated: TARGET_COPY_OUT_* and the image file system types. They
+# describe the ROM images; the recovery builds none of them and mounts the
+# partitions through lineage/fstab.default.
+
+# Display
+TARGET_SCREEN_DENSITY := 420
+
+# Recovery
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/lineage/fstab.default
+TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+TARGET_RECOVERY_UI_MARGIN_HEIGHT := 103
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_USE_F2FS := true
+
+# Security
+BOOT_SECURITY_PATCH := 2025-06-01
+VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
+
+#
+# Kernel from the ACK 6.12 integration (ziti_dist)
+#
+# tools/import-kernel.sh copies the kernel image, the DTB, the dtbo image (when
+# the dist has overlays) and the vendor_boot ramdisk modules with their lists
+# from one ziti_dist into prebuilt/kernel (not in git) and records where they
+# came from.
+#
+
+ZITI_KERNEL_DIR := $(DEVICE_PATH)/prebuilt/kernel
+
+ifeq ($(wildcard $(ZITI_KERNEL_DIR)/PROVENANCE),)
+$(error ziti: no kernel in $(ZITI_KERNEL_DIR). Run $(DEVICE_PATH)/tools/import-kernel.sh; see ORANGEFOX.md)
+endif
+
+TARGET_PREBUILT_KERNEL := $(ZITI_KERNEL_DIR)/Image
+BOARD_PREBUILT_DTBIMAGE_DIR := $(ZITI_KERNEL_DIR)/dtb
+ifneq ($(wildcard $(ZITI_KERNEL_DIR)/dtbo.img),)
+BOARD_PREBUILT_DTBOIMAGE := $(ZITI_KERNEL_DIR)/dtbo.img
+endif
+
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(sort $(wildcard $(ZITI_KERNEL_DIR)/vendor_ramdisk/*.ko))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load.recovery))
+
+#
+# Recovery
+#
+
+TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH)
+
+TARGET_OTA_ASSERT_DEVICE := ziti
+TARGET_NO_BOOTLOADER := true
+
+# Display: panel0 backlight with the 0-4095 range of the Ziti panels
+TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
+TW_MAX_BRIGHTNESS := 4095
+TW_DEFAULT_BRIGHTNESS := 1200
+TW_THEME := portrait_hdpi
+
+# Tools
+TW_INCLUDE_FASTBOOTD := true
+TW_INCLUDE_LPDUMP := true
+TW_INCLUDE_LPTOOLS := true
+TW_INCLUDE_REPACKTOOLS := true
+TW_INCLUDE_RESETPROP := true
+TW_INCLUDE_LIBRESETPROP := true
+
+# Misc
+RECOVERY_SDCARD_ON_DATA := true
+TARGET_RECOVERY_QCOM_RTC_FIX := true
+TW_EXCLUDE_APEX := true
+TW_EXTRA_LANGUAGES := true
+TW_DEFAULT_LANGUAGE := en
+TW_USE_TOOLBOX := true
+TW_DEVICE_VERSION := ziti

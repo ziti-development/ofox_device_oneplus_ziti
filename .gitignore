@@ -1,0 +1,3 @@
+# Kernel artifacts (tools/import-kernel.sh) and proprietary blobs
+# (tools/import-blobs.sh). Never commit either.
+/prebuilt/

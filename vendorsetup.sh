@@ -1,0 +1,54 @@
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# OrangeFox build settings for ziti. Sourced by build/envsetup.sh.
+#
+# Not set on purpose (OrangeFox defaults keep them off): FOX_PATCH_VBMETA_FLAG,
+# OF_DISABLE_DM_VERITY*, OF_FORCE_DISABLE_*. The recovery does not patch AVB,
+# DM-verity or forced encryption. tools/check-sync.py fails if one is enabled.
+#
+
+FDEVICE="ziti"
+
+fox_get_target_device() {
+    local chkdev
+    chkdev=$(echo "$BASH_SOURCE" | grep -w "$FDEVICE")
+    if [ -n "$chkdev" ]; then
+        FOX_BUILD_DEVICE="$FDEVICE"
+    else
+        chkdev=$(set | grep BASH_ARGV | grep -w "$FDEVICE")
+        [ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
+    fi
+}
+
+if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" ]; then
+    fox_get_target_device
+fi
+
+if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
+    # Virtual A/B, recovery in a header v3 vendor_boot (as the LineageOS tree)
+    export FOX_AB_DEVICE=1
+    export FOX_VIRTUAL_AB_DEVICE=1
+    export FOX_VENDOR_BOOT_RECOVERY=1
+
+    # Tools
+    export FOX_USE_BASH_SHELL=1
+    export FOX_USE_NANO_EDITOR=1
+    export FOX_USE_SED_BINARY=1
+    export FOX_USE_TAR_BINARY=1
+    export FOX_USE_XZ_UTILS=1
+    export FOX_ASH_IS_BASH=1
+
+    # Display: 1080x2412 panel, 103 px cutout margin (TARGET_RECOVERY_UI_MARGIN_HEIGHT)
+    export OF_SCREEN_H=2400
+    export OF_STATUS_H=103
+    export OF_STATUS_INDENT_LEFT=48
+    export OF_STATUS_INDENT_RIGHT=48
+    export OF_ALLOW_DISABLE_NAVBAR=0
+
+    # Device identity for zip asserts
+    export FOX_TARGET_DEVICES="ziti,CPH2569,OP5953L1"
+    export TARGET_DEVICE_ALT="CPH2569,OP5953L1"
+
+    export FOX_BUILD_TYPE="Unofficial"
+fi

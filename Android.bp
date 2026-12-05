@@ -1,0 +1,15 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_namespace {
+}
+
+// Same module as device/oneplus/sm8350-common/init/Android.bp, from the
+// verbatim copy in lineage/.
+prebuilt_etc {
+    name: "fstab.default",
+    src: "lineage/fstab.default",
+    vendor: true,
+    vendor_ramdisk_available: true,
+}

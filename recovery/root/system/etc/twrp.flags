@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Partitions and flags TWRP needs on top of TARGET_RECOVERY_FSTAB
+# (lineage/fstab.default, the LineageOS fstab, unchanged).
+#
+# mount point       fstype  device                                          flags
+/boot               emmc    /dev/block/bootdevice/by-name/boot              flags=display="Boot";backup=1;flashimg=1;slotselect
+/vendor_boot        emmc    /dev/block/bootdevice/by-name/vendor_boot       flags=display="Vendor boot";backup=1;flashimg=1;slotselect
+/dtbo               emmc    /dev/block/bootdevice/by-name/dtbo              flags=display="DTBO";backup=1;flashimg=1;slotselect
+/vbmeta             emmc    /dev/block/bootdevice/by-name/vbmeta            flags=display="VBMeta";backup=1;flashimg=1;slotselect
+/vbmeta_system      emmc    /dev/block/bootdevice/by-name/vbmeta_system     flags=display="VBMeta system";backup=1;flashimg=1;slotselect
+/vbmeta_vendor      emmc    /dev/block/bootdevice/by-name/vbmeta_vendor     flags=display="VBMeta vendor";backup=1;flashimg=1;slotselect
+/super              emmc    /dev/block/bootdevice/by-name/super             flags=display="Super";backup=1;flashimg=1
+# Calibration data: backup only, mounted read-only
+/mnt/vendor/persist ext4    /dev/block/bootdevice/by-name/persist           flags=display="Persist";backup=1;fsflags=ro
