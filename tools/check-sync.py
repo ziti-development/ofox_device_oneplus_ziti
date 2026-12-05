@@ -89,6 +89,12 @@ BOARD_MAPPED = {
     "TARGET_KERNEL_NO_GCC": "kernel comes from ziti_dist (kernel check)",
     "TARGET_KERNEL_VERSION": "kernel comes from ziti_dist (kernel check)",
     "TARGET_KERNEL_PLATFORM_TARGET": "kernel comes from ziti_dist (kernel check)",
+    "TARGET_KERNEL_MIXED_MODE": "kernel comes from ziti_dist (kernel check)",
+    "ZITI_KERNEL_LISTS": "module lists from the kernel integration (kernel check)",
+    "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "module lists from the kernel integration (kernel check)",
+    "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "module lists from the kernel integration (kernel check)",
+    "BOOT_KERNEL_MODULES": "module lists from the kernel integration (kernel check)",
+    "BOARD_VENDOR_KERNEL_MODULES_LOAD": "vendor_dlkm load list; the recovery does not mount vendor_dlkm",
 }
 
 # BoardConfig variables that do not apply to the recovery, by prefix
@@ -112,6 +118,8 @@ BOARD_EXCLUDED = [
     ("BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE", "image the recovery does not build"),
     ("BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE", "image the recovery does not build"),
     ("BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE", "image the recovery does not build"),
+    ("BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE", "image the recovery does not build"),
+    ("BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE", "image the recovery does not build"),
     ("BOARD_USERDATAIMAGE_PARTITION_SIZE", "image the recovery does not build"),
     ("BOARD_EROFS_PCLUSTER_SIZE", "image the recovery does not build"),
     ("TARGET_COPY_OUT_", "partition layout of images the recovery does not build"),
@@ -360,6 +368,23 @@ def check_kernel(lineage):
     else:
         report("NOTE", "kernel", f"LineageOS still builds TARGET_KERNEL_SOURCE={src}; "
                "ROM and recovery kernels differ until the device tree switches to ziti_dist")
+        return
+    # The LineageOS vendor_boot takes its lists from the same kernel files
+    lists = os.path.join(KERNEL_PLATFORM, KERNEL_INTEGRATION, "ziti")
+    if lin.get("ZITI_KERNEL_LISTS") != lists:
+        report("FAIL", "kernel", f"LineageOS ZITI_KERNEL_LISTS is '{lin.get('ZITI_KERNEL_LISTS')}', expected '{lists}'")
+        return
+    want = {
+        "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "modules.vendor_ramdisk",
+        "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "modules.vendor_ramdisk.recovery",
+    }
+    bad = 0
+    for var, f in want.items():
+        if lin.get(var) != f"$(call ziti-kernel-list,{f})":
+            report("FAIL", "kernel", f"LineageOS {var} is '{lin.get(var)}', expected the kernel list {f}")
+            bad += 1
+    if not bad:
+        report("OK", "kernel", "LineageOS vendor_boot uses the same kernel module lists")
 
 
 def patch_level(top, vendor):
