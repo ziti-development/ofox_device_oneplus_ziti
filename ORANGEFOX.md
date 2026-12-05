@@ -95,14 +95,14 @@ tools/import-kernel.sh DIST       # imports an existing ziti_dist
   dependencies listed before it, and carries the `Image`'s release in its
   vermagic;
 - copies `Image`, `*.dtb` and the listed modules, and packs `*.dtbo` into
-  `dtbo.img` when the dist has overlays (today it has none);
+  `dtbo.img` (two entries today, one per OPlus project: 22813, 22867);
 - writes `PROVENANCE`: the kernel release, each kernel repository's revision
   and uncommitted-change count, and SHA-256 sums.
 
 The module lists belong to the kernel tree
 (`vendor/oplus/sm7325-kernel/ziti/modules.vendor_ramdisk*`), and `ziti_dist`
-ships them. The LineageOS tree takes the same lists when it moves to
-`ziti_dist`.
+ships them. The LineageOS tree reads the same files (`ZITI_KERNEL_LISTS` in
+`ziti/BoardConfig.mk`), and the kernel check verifies that.
 
 | vendor_boot content | Source |
 |---|---|
@@ -114,9 +114,18 @@ ships them. The LineageOS tree takes the same lists when it moves to
 | Recovery ramdisk | this tree |
 
 The bootloader applies the overlays in the `dtbo` partition to the vendor_boot
-DTB. The stock and LineageOS `dtbo` images hold 5.4 overlays, and whether they
-apply to the 6.12 base DTB has not been tested. A 6.12 test needs a `dtbo` from
-the same `ziti_dist`.
+DTB. The stock `dtbo` holds 5.4 overlays that do not apply to the 6.12 base
+DTB (libufdt, the bootloader's overlay library, fails on their downstream
+labels). A 6.12 test needs `dtbo.img` from the same `ziti_dist`;
+`prebuilt/kernel/dtbo.img` is that image, and the build installs it as the
+`dtbo` image.
+
+Two command-line options matter for the recovery on 6.12:
+`androidboot.boot_devices=soc@0/1d84000.ufs`, without which no
+`/dev/block/by-name` links are created (the 5.4 device tree named the boot
+device; the 6.12 one does not), and `androidboot.usbcontroller=a600000.usb`.
+`init.qcom.recovery.rc` builds `/dev/block/bootdevice` from
+`ro.boot.boot_devices`, which `twrp.flags` and the fstab use.
 
 ## Decryption
 
@@ -204,6 +213,6 @@ mka adbd vendorbootimage
 | Tree, sync checks | done; `check-sync.py` passes |
 | Product configuration | `lunch twrp_ziti-bp2a-userdebug` resolves (header v3, recovery in vendor_boot, 6.12 prebuilt, module lists, LineageOS cmdline) |
 | Build | not run; needs `hardware/qcom-caf/bootctrl` |
-| Boot | not tried. The 6.12 kernel does not boot yet: PMICs, regulators, interconnects and UFS are not ported. |
+| Boot | not tried. Kernel side: first-stage storage (UFS), USB peripheral (adb, fastbootd) and the vendor_boot lists are built; display, touch and charging are not ported, so there is no recovery UI on the panel (use adb) and the battery is not managed by the kernel. |
 | Decryption on 6.12 | blocked on HWKM and QSEECOM |
-| LineageOS tree | still on the 5.4 kernel. Until it moves to `ziti_dist`, do not use this vendor_boot with a LineageOS install: the ROM's 5.4 boot image would start with 6.12 modules and DTB. |
+| LineageOS tree | builds `ziti_dist` with the same lists, command line and fstab. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |
