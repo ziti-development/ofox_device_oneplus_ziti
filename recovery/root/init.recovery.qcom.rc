@@ -1,8 +1,38 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The LineageOS recovery init files are installed unchanged to
-# /system/etc/init (see device.mk). This file only adds the twrp-common
-# decryption services; with the import already present, twrp-common does not
-# edit it at build time.
+# /system/etc/init (see device.mk). This file only adds what OrangeFox needs
+# on top: the twrp-common decryption services and MTP. With the decryption
+# import already present, twrp-common does not edit it at build time.
 
 import /init.recovery.qcom_decrypt.rc
+
+# MTP with adb on the configfs gadget. When its UI starts, OrangeFox enables
+# MTP by setting sys.usb.config to none, then to mtp,adb. The recovery
+# init.rc handles mtp,adb only for the android_usb gadget that this kernel
+# does not have, so the controller stayed unbound and adb was lost with it.
+# As in AOSP init.usb.configfs.rc, the controller is bound once adbd
+# (sys.usb.ffs.ready) and the OrangeFox MTP server (sys.usb.ffs.mtp.ready,
+# set after it has written its FunctionFS descriptors) are ready.
+#
+# The gadget function comes first: it creates the FunctionFS instance "mtp"
+# that the mount then attaches to (init.rc does the same for adb).
+on fs
+    mkdir /config/usb_gadget/g1/functions/ffs.mtp
+    mkdir /dev/usb-ffs/mtp 0770 mtp mtp
+    mount functionfs mtp /dev/usb-ffs/mtp rmode=0770,fmode=0660,uid=1024,gid=1024
+
+on property:sys.usb.config=none && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    setprop sys.usb.ffs.mtp.ready 0
+
+on property:sys.usb.config=mtp,adb && property:sys.usb.configfs=1
+    start adbd
+
+on property:sys.usb.config=mtp,adb && property:sys.usb.ffs.ready=1 && property:sys.usb.ffs.mtp.ready=1 && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/idProduct 0x4EE2
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "mtp_adb"
+    symlink /config/usb_gadget/g1/functions/ffs.mtp /config/usb_gadget/g1/configs/b.1/f1
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state ${sys.usb.config}
