@@ -2,7 +2,8 @@
 
 OrangeFox recovery tree for the OnePlus Nord CE 3 5G (`ziti`, CPH2569),
 `fox_16.0`. It follows the LineageOS device tree and takes its kernel from the
-ACK 6.12 kernel integration (`ziti_dist`).
+ACK 6.12 kernel integration (`ziti_dist`: GKI with the CLO SoC layer and the
+CLO display and GPU techpacks).
 
 ```bash
 tools/import-kernel.sh --build   # kernel, DTB, vendor_boot modules -> prebuilt/

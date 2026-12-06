@@ -140,6 +140,16 @@ The LineageOS tree still has the names of the upstream device-tree layer it
 was written for (`soc@0/1d84000.ufs`, `a600000.usb`); `check-sync.py` reports
 the difference until the ROM tree is adapted.
 
+What the recovery list (`vendor_ramdisk.modules.load.recovery`, 116 modules)
+loads on top of the first stage, from the kernel tree's
+`ziti/modules.recovery-additions`:
+
+| Function | Modules |
+|---|---|
+| Power and volume keys | `qcom-pon`, `pm8941-pwrkey`, `pinctrl-spmi-gpio` (volume down through `gpio-keys` in GKI) |
+| adb, fastbootd | `dwc3-msm` with its EUD extcon (`eud`, which it waits for), the HS PHY `phy-msm-snps-hs` and `phy-generic` |
+| Recovery UI on the panel | `msm_drm` (CLO SDE/DSI with the three Ziti panels) and `refgen`; the backlight is `panel0-backlight`, 0 to 4095, as `TW_BRIGHTNESS_PATH` expects |
+
 ## Decryption
 
 The fstab uses FBE v2 with wrapped keys and metadata encryption
@@ -150,10 +160,13 @@ They are proprietary and never committed. The script checks that the
 `vendor/lib64` libraries each blob links against are listed; the `qseecomd`
 listener libraries are listed because it `dlopen()`s them.
 
-On the 6.12 kernel, decryption does not work yet: wrapped keys need Qualcomm
-HWKM and a QSEECOM driver, which ACK does not have (see
-`kernel_qcom_sm7325-devicetrees/docs/YUPIK_LAYER.md`). The recovery must not
-format data or turn encryption off to work around this.
+On the 6.12 kernel, decryption is not expected to work yet. The CLO layer
+has the UFS inline crypto with HWKM (`ufshcd-crypto-qti`, `qcom_ice`), but
+whether it unwraps the stock keys has not been checked, and the QSEECOM
+driver that `qseecomd` and Keymaster need is in the CLO securemsm-kernel
+techpack, which `ziti_dist` does not build yet (kernel tree,
+`docs/CLO_PLATFORM.md`). The recovery must not format data or turn
+encryption off to work around this.
 
 ## Boot patch level
 
@@ -225,7 +238,8 @@ mka adbd vendorbootimage
 |---|---|
 | Tree, sync checks | done; `check-sync.py` passes |
 | Product configuration | `lunch twrp_ziti-bp2a-userdebug` resolves (header v3, recovery in vendor_boot, 6.12 prebuilt, module lists, command line) |
+| Kernel | `ziti_dist` on the CLO SoC layer, imported (`6.12.92-android16-6-gea16424de190-4k`) |
 | Build | not run; needs `hardware/qcom-caf/bootctrl` |
-| Boot | not tried. Kernel side: first-stage storage (UFS), USB peripheral (adb, fastbootd) and the vendor_boot lists are built; display, touch and charging are not ported, so there is no recovery UI on the panel (use adb) and the battery is not managed by the kernel. |
-| Decryption on 6.12 | blocked on HWKM and QSEECOM |
+| Boot | not tried. Kernel side: first-stage storage (UFS), keys, USB peripheral (adb, fastbootd) and the CLO display for the recovery UI are in the recovery list; none of it has run on hardware. Touch and charging are not ported: the UI cannot be operated by touch (use adb and the keys) and the battery is not managed by the kernel. |
+| Decryption on 6.12 | not expected to work: QSEECOM (securemsm-kernel) is not built, wrapped keys on the CLO UFS crypto not checked |
 | LineageOS tree | builds the same `ziti_dist` with the same lists and fstab, but its command line still has the upstream UFS and USB names (pending). Not adapted to the CLO kernel otherwise. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |
