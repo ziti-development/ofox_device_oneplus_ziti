@@ -85,15 +85,7 @@ BOARD_TRANSLATED = {
 # synced variable: variable -> ({LineageOS token: OrangeFox token}, reason).
 # The comparison applies them to the LineageOS value; each one is reported
 # until LineageOS has the OrangeFox token, and then it must be removed here.
-BOARD_PENDING = {
-    "BOARD_KERNEL_CMDLINE": ({
-        "androidboot.boot_devices=soc@0/1d84000.ufs":
-            "androidboot.boot_devices=soc/1d84000.ufshc",
-        "androidboot.usbcontroller=a600000.usb":
-            "androidboot.usbcontroller=a600000.dwc3",
-    }, "the CLO device tree of ziti_dist names UFS and USB as stock does; "
-       "the LineageOS tree follows when the ROM is adapted"),
-}
+BOARD_PENDING = {}
 
 # BoardConfig variables checked in another way
 BOARD_MAPPED = {

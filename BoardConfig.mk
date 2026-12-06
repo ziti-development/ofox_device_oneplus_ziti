@@ -52,10 +52,6 @@ TARGET_2ND_CPU_VARIANT := cortex-a76
 TARGET_BOOTLOADER_BOARD_NAME := lahaina
 
 # Kernel
-# Ahead of LineageOS (tools/check-sync.py BOARD_PENDING): the CLO device tree
-# of ziti_dist names the UFS host soc/1d84000.ufshc and the USB controller
-# a600000.dwc3, as stock does; the LineageOS tree still has the upstream
-# names (soc@0/1d84000.ufs, a600000.usb).
 BOARD_BOOT_HEADER_VERSION := 3
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_CMDLINE := \

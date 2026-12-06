@@ -77,7 +77,6 @@ When the kernel changes, run `tools/import-kernel.sh --build` and then
 
 | Item | LineageOS | Here | Why |
 |---|---|---|---|
-| `BOARD_KERNEL_CMDLINE` | `androidboot.boot_devices=soc@0/1d84000.ufs`, `androidboot.usbcontroller=a600000.usb` | `androidboot.boot_devices=soc/1d84000.ufshc`, `androidboot.usbcontroller=a600000.dwc3` | The CLO device tree of `ziti_dist` names these devices as stock does. Pending: the LineageOS tree is not adapted to the CLO kernel yet. |
 | `TARGET_2ND_ARCH_VARIANT` | `armv8-2a` | `armv8-a` | The OrangeFox `build/make` lists `cortex-a76` only as ARMv8-A for the 32-bit arch and rejects `armv8-2a`. It only affects 32-bit code. |
 | Kernel | `TARGET_KERNEL_SOURCE` (5.4 today) | `prebuilt/kernel` from `ziti_dist` | The OrangeFox checkout has no kernel tree, and its `kernel.mk` has no Kleaf path. |
 | `TARGET_COPY_OUT_*`, image file system types, AVB, audio, Wi-Fi, RIL, SELinux dirs, props | set | not set | ROM images and services; the recovery builds none of them. |
@@ -115,7 +114,7 @@ ships them. The LineageOS tree reads the same files (`ZITI_KERNEL_LISTS` in
 | DTB | `prebuilt/kernel/dtb/*.dtb` (`BOARD_PREBUILT_DTBIMAGE_DIR`) |
 | `modules.load` | `vendor_ramdisk.modules.load` |
 | `modules.load.recovery` | `vendor_ramdisk.modules.load.recovery` |
-| Command line | `BOARD_KERNEL_CMDLINE` (LineageOS, with the `BOARD_PENDING` replacements) |
+| Command line | `BOARD_KERNEL_CMDLINE` (LineageOS) |
 | `first_stage_ramdisk/fstab.default` | `lineage/fstab.default` |
 | Recovery ramdisk | this tree |
 
@@ -135,10 +134,6 @@ Two command-line options matter for the recovery on 6.12:
 - `androidboot.usbcontroller=a600000.dwc3`, the UDC of the DWC3 core under
   the `dwc3-msm` glue. `init.qcom.recovery.rc` writes `peripheral` to the
   glue's `mode` attribute (`/sys/class/udc/a600000.dwc3/device/../mode`).
-
-The LineageOS tree still has the names of the upstream device-tree layer it
-was written for (`soc@0/1d84000.ufs`, `a600000.usb`); `check-sync.py` reports
-the difference until the ROM tree is adapted.
 
 What the recovery list (`vendor_ramdisk.modules.load.recovery`, 116 modules)
 loads on top of the first stage, from the kernel tree's
@@ -242,4 +237,4 @@ mka adbd vendorbootimage
 | Build | not run; needs `hardware/qcom-caf/bootctrl` |
 | Boot | not tried. Kernel side: first-stage storage (UFS), keys, USB peripheral (adb, fastbootd) and the CLO display for the recovery UI are in the recovery list; none of it has run on hardware. Touch and charging are not ported: the UI cannot be operated by touch (use adb and the keys) and the battery is not managed by the kernel. |
 | Decryption on 6.12 | not expected to work: QSEECOM (securemsm-kernel) is not built, wrapped keys on the CLO UFS crypto not checked |
-| LineageOS tree | builds the same `ziti_dist` with the same lists and fstab, but its command line still has the upstream UFS and USB names (pending). Not adapted to the CLO kernel otherwise. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |
+| LineageOS tree | builds the same `ziti_dist` with the same lists, command line and fstab. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |
