@@ -2,10 +2,18 @@
 #
 # The LineageOS recovery init files are installed unchanged to
 # /system/etc/init (see device.mk). This file only adds what OrangeFox needs
-# on top: the twrp-common decryption services and MTP. With the decryption
-# import already present, twrp-common does not edit it at build time.
+# on top: the twrp-common decryption services, a stock Gatekeeper setting and
+# MTP. With the decryption import already present, twrp-common does not edit
+# it at build time.
 
 import /init.recovery.qcom_decrypt.rc
+
+# As in the LineageOS sm8350-common vendor.prop and the stock vendor
+# build.prop: ziti has no SPU. Without this the QTI Gatekeeper tries to set up
+# the SPU on the first verify, its ION request (a secure heap that does not
+# exist on this SoC) fails, and it aborts, so every PIN reads as wrong.
+on init
+    setprop vendor.gatekeeper.disable_spu true
 
 # MTP with adb on the configfs gadget. When its UI starts, OrangeFox enables
 # MTP by setting sys.usb.config to none, then to mtp,adb. The recovery
