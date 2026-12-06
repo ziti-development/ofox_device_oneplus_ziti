@@ -53,7 +53,7 @@ prebuilt/               imported kernel and blobs (git-ignored)
 
 | Check | Rule |
 |---|---|
-| board | Every variable the LineageOS `BoardConfigCommon.mk` and `BoardConfig.mk` set is repeated with the same value, translated, mapped to another check, or excluded with a reason. A new LineageOS variable fails until it is classified. |
+| board | Every variable the LineageOS `BoardConfigCommon.mk` and `BoardConfig.mk` set is repeated with the same value, translated, mapped to another check, or excluded with a reason. A value changed here ahead of LineageOS is listed in `BOARD_PENDING` as a token replacement and reported as a NOTE until LineageOS has it. A new LineageOS variable fails until it is classified. |
 | product | Device identity, screen size, API levels, dynamic partitions and the `$(SRC_TARGET_DIR)` inherits (virtual A/B, 64-bit, storage) are equal. |
 | recovery | Each LineageOS package with `recovery` or `vendor_ramdisk` in its name has an equivalent here. |
 | files | `lineage/*` are byte-identical to their LineageOS sources. |
@@ -77,6 +77,7 @@ When the kernel changes, run `tools/import-kernel.sh --build` and then
 
 | Item | LineageOS | Here | Why |
 |---|---|---|---|
+| `BOARD_KERNEL_CMDLINE` | `androidboot.boot_devices=soc@0/1d84000.ufs`, `androidboot.usbcontroller=a600000.usb` | `androidboot.boot_devices=soc/1d84000.ufshc`, `androidboot.usbcontroller=a600000.dwc3` | The CLO device tree of `ziti_dist` names these devices as stock does. Pending: the LineageOS tree is not adapted to the CLO kernel yet. |
 | `TARGET_2ND_ARCH_VARIANT` | `armv8-2a` | `armv8-a` | The OrangeFox `build/make` lists `cortex-a76` only as ARMv8-A for the 32-bit arch and rejects `armv8-2a`. It only affects 32-bit code. |
 | Kernel | `TARGET_KERNEL_SOURCE` (5.4 today) | `prebuilt/kernel` from `ziti_dist` | The OrangeFox checkout has no kernel tree, and its `kernel.mk` has no Kleaf path. |
 | `TARGET_COPY_OUT_*`, image file system types, AVB, audio, Wi-Fi, RIL, SELinux dirs, props | set | not set | ROM images and services; the recovery builds none of them. |
@@ -114,7 +115,7 @@ ships them. The LineageOS tree reads the same files (`ZITI_KERNEL_LISTS` in
 | DTB | `prebuilt/kernel/dtb/*.dtb` (`BOARD_PREBUILT_DTBIMAGE_DIR`) |
 | `modules.load` | `vendor_ramdisk.modules.load` |
 | `modules.load.recovery` | `vendor_ramdisk.modules.load.recovery` |
-| Command line | `BOARD_KERNEL_CMDLINE` (LineageOS) |
+| Command line | `BOARD_KERNEL_CMDLINE` (LineageOS, with the `BOARD_PENDING` replacements) |
 | `first_stage_ramdisk/fstab.default` | `lineage/fstab.default` |
 | Recovery ramdisk | this tree |
 
@@ -126,11 +127,18 @@ labels). A 6.12 test needs `dtbo.img` from the same `ziti_dist`;
 `dtbo` image.
 
 Two command-line options matter for the recovery on 6.12:
-`androidboot.boot_devices=soc@0/1d84000.ufs`, without which no
-`/dev/block/by-name` links are created (the 5.4 device tree named the boot
-device; the 6.12 one does not), and `androidboot.usbcontroller=a600000.usb`.
-`init.qcom.recovery.rc` builds `/dev/block/bootdevice` from
-`ro.boot.boot_devices`, which `twrp.flags` and the fstab use.
+
+- `androidboot.boot_devices=soc/1d84000.ufshc`, the platform path of the UFS
+  host in the CLO device tree. Without it first-stage init creates no
+  `/dev/block/by-name` links. `init.qcom.recovery.rc` builds
+  `/dev/block/bootdevice` from it, which `twrp.flags` and the fstab use.
+- `androidboot.usbcontroller=a600000.dwc3`, the UDC of the DWC3 core under
+  the `dwc3-msm` glue. `init.qcom.recovery.rc` writes `peripheral` to the
+  glue's `mode` attribute (`/sys/class/udc/a600000.dwc3/device/../mode`).
+
+The LineageOS tree still has the names of the upstream device-tree layer it
+was written for (`soc@0/1d84000.ufs`, `a600000.usb`); `check-sync.py` reports
+the difference until the ROM tree is adapted.
 
 ## Decryption
 
@@ -216,8 +224,8 @@ mka adbd vendorbootimage
 | Item | State |
 |---|---|
 | Tree, sync checks | done; `check-sync.py` passes |
-| Product configuration | `lunch twrp_ziti-bp2a-userdebug` resolves (header v3, recovery in vendor_boot, 6.12 prebuilt, module lists, LineageOS cmdline) |
+| Product configuration | `lunch twrp_ziti-bp2a-userdebug` resolves (header v3, recovery in vendor_boot, 6.12 prebuilt, module lists, command line) |
 | Build | not run; needs `hardware/qcom-caf/bootctrl` |
 | Boot | not tried. Kernel side: first-stage storage (UFS), USB peripheral (adb, fastbootd) and the vendor_boot lists are built; display, touch and charging are not ported, so there is no recovery UI on the panel (use adb) and the battery is not managed by the kernel. |
 | Decryption on 6.12 | blocked on HWKM and QSEECOM |
-| LineageOS tree | builds `ziti_dist` with the same lists, command line and fstab. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |
+| LineageOS tree | builds the same `ziti_dist` with the same lists and fstab, but its command line still has the upstream UFS and USB names (pending). Not adapted to the CLO kernel otherwise. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |

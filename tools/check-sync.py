@@ -81,6 +81,20 @@ BOARD_TRANSLATED = {
         "OrangeFox build/make knows cortex-a76 only as ARMv8-A for the 32-bit arch"),
 }
 
+# Changes made here ahead of the LineageOS tree, as token replacements in a
+# synced variable: variable -> ({LineageOS token: OrangeFox token}, reason).
+# The comparison applies them to the LineageOS value; each one is reported
+# until LineageOS has the OrangeFox token, and then it must be removed here.
+BOARD_PENDING = {
+    "BOARD_KERNEL_CMDLINE": ({
+        "androidboot.boot_devices=soc@0/1d84000.ufs":
+            "androidboot.boot_devices=soc/1d84000.ufshc",
+        "androidboot.usbcontroller=a600000.usb":
+            "androidboot.usbcontroller=a600000.dwc3",
+    }, "the CLO device tree of ziti_dist names UFS and USB as stock does; "
+       "the LineageOS tree follows when the ROM is adapted"),
+}
+
 # BoardConfig variables checked in another way
 BOARD_MAPPED = {
     "TARGET_RECOVERY_FSTAB": "same file, checked byte for byte (files: fstab.default)",
@@ -222,7 +236,18 @@ def check_board(lineage):
             else:
                 report("NOTE", "board", f"{name}: LineageOS '{lv}', OrangeFox '{fv}': {why}")
         elif name in BOARD_SYNCED:
-            if fox.get(name) != lin[name]:
+            want = lin[name]
+            if name in BOARD_PENDING:
+                subst, why = BOARD_PENDING[name]
+                tokens = want.split()
+                for old, new in subst.items():
+                    if old in tokens:
+                        report("NOTE", "board", f"{name}: '{new}' here, LineageOS still '{old}': {why}")
+                    elif new in tokens:
+                        report("FAIL", "board", f"{name}: LineageOS now has '{new}'; remove it from BOARD_PENDING")
+                        bad += 1
+                want = " ".join(subst.get(t, t) for t in tokens)
+            if (fox.get(name) or "").split() != want.split():
                 report("FAIL", "board", f"{name}: LineageOS '{lin[name]}', OrangeFox '{fox.get(name)}'")
                 bad += 1
         elif name in BOARD_MAPPED:
