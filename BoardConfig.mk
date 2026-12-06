@@ -87,9 +87,15 @@ BOARD_ONEPLUS_DYNAMIC_PARTITIONS_SIZE := 14491320320 # BOARD_SUPER_PARTITION_SIZ
 BOARD_SUPER_PARTITION_GROUPS := oneplus_dynamic_partitions
 BOARD_SUPER_PARTITION_SIZE := 14495514624
 BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
-# Not repeated: TARGET_COPY_OUT_* and the image file system types. They
-# describe the ROM images; the recovery builds none of them and mounts the
-# partitions through lineage/fstab.default.
+# The vendor partition, as LineageOS. The recovery builds no vendor image,
+# but without this AOSP makes the ramdisk's /vendor a symlink to
+# /system/vendor (system/core/rootdir/create_root_structure.mk), and the
+# recovery ramdisk step cannot copy that symlink over recovery/root/vendor,
+# where the recovery's own vendor files are installed.
+TARGET_COPY_OUT_VENDOR := vendor
+# Not repeated: the other TARGET_COPY_OUT_* and the image file system types.
+# They describe the ROM images; the recovery builds none of them and mounts
+# the partitions through lineage/fstab.default.
 
 # Display
 TARGET_SCREEN_DENSITY := 420
@@ -151,26 +157,37 @@ TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
 
+#
+# libsysutils: the recovery binary links it when built with
+# TW_INCLUDE_FBE_METADATA_DECRYPT, but bootable/recovery copies it into the
+# ramdisk only together with logd (prebuilt/Android.mk). Without it the
+# recovery exits at once ("Service 'recovery' exited with status 1").
 TARGET_RECOVERY_DEVICE_MODULES += \
     android.hardware.gatekeeper@1.0 \
     android.hardware.keymaster@4.0 \
     android.hardware.keymaster@4.1 \
     libion \
+    libsysutils \
     libxml2
 RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.gatekeeper@1.0.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.keymaster@4.0.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.keymaster@4.1.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libion.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libsysutils.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libxml2.so
 
 # Display: panel0 backlight with the 0-4095 range of the Ziti panels
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
 TW_MAX_BRIGHTNESS := 4095
-TW_DEFAULT_BRIGHTNESS := 1200
+# Default about 10%: 1200 was found too bright on the device.
+TW_DEFAULT_BRIGHTNESS := 400
 TW_THEME := portrait_hdpi
 
 # Tools
+# logcat and logd in the recovery, for adb logcat while debugging
+TWRP_INCLUDE_LOGCAT := true
+TARGET_USES_LOGD := true
 TW_INCLUDE_FASTBOOTD := true
 TW_INCLUDE_LPDUMP := true
 TW_INCLUDE_LPTOOLS := true

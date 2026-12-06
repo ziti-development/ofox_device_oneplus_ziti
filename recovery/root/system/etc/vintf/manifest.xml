@@ -1,0 +1,44 @@
+<!--
+    SPDX-License-Identifier: Apache-2.0
+
+    Framework VINTF manifest for the recovery. AOSP installs no recovery
+    variant of the system manifest (system_manifest.xml) or of the
+    hwservicemanager fragment (hwservicemanager.xml), and libvintf reads the
+    fragments in manifest/ (keystore2) only on top of this file. Without it
+    hwservicemanager finds no transport for android.hidl.manager@1.2, Keymaster
+    4.1 cannot register, keystore2 exits in a loop and the decryption, and with
+    it the OrangeFox UI, never starts.
+
+    The entries are those of AOSP system/hwservicemanager/hwservicemanager.xml
+    (android.hidl.manager, android.hidl.token) and
+    system/libhidl/vintfdata/manifest.xml (android.hidl.memory).
+-->
+<manifest version="1.0" type="framework">
+    <hal format="hidl" max-level="8">
+        <name>android.hidl.manager</name>
+        <transport>hwbinder</transport>
+        <version>1.2</version>
+        <interface>
+            <name>IServiceManager</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl" max-level="8">
+        <name>android.hidl.token</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>ITokenManager</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl" max-level="8">
+        <name>android.hidl.memory</name>
+        <transport arch="32+64">passthrough</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IMapper</name>
+            <instance>ashmem</instance>
+        </interface>
+    </hal>
+</manifest>
