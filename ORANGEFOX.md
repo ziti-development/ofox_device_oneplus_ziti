@@ -39,11 +39,13 @@ lineage/                verbatim LineageOS files and the revisions they came fro
   init.qcom.recovery.rc, init.oplus.hw.rc
   SOURCES
 recovery/root/          recovery-only files (decryption import, twrp.flags, HALs)
-recovery-blobs.txt      stock decryption blobs to import
+recovery-blobs.txt      stock decryption blobs to import (LineageOS vendor tree)
+recovery-stock-blobs.txt  stock boot control HAL to import (stock dump)
 tools/
   check-sync.py         compare with the LineageOS and kernel trees
   import-kernel.sh      build or take a ziti_dist and import it
-  import-blobs.sh       copy the decryption blobs from the LineageOS vendor tree
+  import-blobs.sh       copy the blobs from the LineageOS vendor tree and the
+                        stock dump (STOCK_DUMP)
 prebuilt/               imported kernel and blobs (git-ignored)
 ```
 
@@ -184,21 +186,14 @@ needs a separate decision.
 
 ## Dependencies
 
-| Path | Project | Why |
-|---|---|---|
-| `hardware/qcom-caf/bootctrl` | `LineageOS/android_hardware_qcom_bootctrl`, `lineage-23.2-caf` (the LineageOS checkout pins the same) | `android.hardware.boot-service.qti.recovery`. It sets slot attributes in the GPT, which the bootloader reads; the AOSP default HAL does not. |
-
-The project is not in the OrangeFox checkout yet, so a build stops at that
-missing module. Add it through a local manifest before building:
-
-```xml
-<project path="hardware/qcom-caf/bootctrl"
-         name="LineageOS/android_hardware_qcom_bootctrl"
-         remote="github" revision="lineage-23.2-caf" />
-```
-
-Whether that branch builds against the OrangeFox `fox_16.0` base has not been
-checked.
+None beyond the OrangeFox checkout. Boot control comes from the stock QTI
+HIDL HAL (`recovery-stock-blobs.txt`, started by `init.recovery.qcom.rc`), as
+the dodge tree ships its stock HAL. Building `hardware/qcom-caf/bootctrl`
+instead does not work here: its `gpt-utils` needs `generated_kernel_headers`,
+which vendor/twrp makes only by running `headers_install` on a kernel source
+tree, and this tree has a prebuilt kernel. The QTI HAL sets the slot
+attributes in the GPT that the bootloader reads; the AOSP default HAL does
+not. `update_engine_sideload` needs it to install an A/B package.
 
 ## Build
 
@@ -234,7 +229,7 @@ mka adbd vendorbootimage
 | Tree, sync checks | done; `check-sync.py` passes |
 | Product configuration | `lunch twrp_ziti-bp2a-userdebug` resolves (header v3, recovery in vendor_boot, 6.12 prebuilt, module lists, command line) |
 | Kernel | `ziti_dist` on the CLO SoC layer, imported (`6.12.92-android16-6-gea16424de190-4k`) |
-| Build | not run; needs `hardware/qcom-caf/bootctrl` |
+| Build | builds (C22); boot control from the stock HAL not built in yet |
 | Boot | not tried. Kernel side: first-stage storage (UFS), keys, USB peripheral (adb, fastbootd) and the CLO display for the recovery UI are in the recovery list; none of it has run on hardware. Touch and charging are not ported: the UI cannot be operated by touch (use adb and the keys) and the battery is not managed by the kernel. |
 | Decryption on 6.12 | not expected to work: QSEECOM (securemsm-kernel) is not built, wrapped keys on the CLO UFS crypto not checked |
 | LineageOS tree | builds the same `ziti_dist` with the same lists, command line and fstab. A LineageOS install with a 5.4 boot image must still not be combined with this vendor_boot: the 5.4 kernel would start with 6.12 modules and DTB. |

@@ -154,6 +154,12 @@ RECOVERY_PACKAGE_FILES = {
     "init.oplus.hw.rc.recovery": "init.oplus.hw.rc",
 }
 
+# LineageOS recovery packages that a stock HAL in recovery-stock-blobs.txt
+# replaces here
+RECOVERY_PACKAGE_STOCK_BLOBS = {
+    "android.hardware.boot-service.qti.recovery": "vendor/bin/hw/android.hardware.boot@1.1-service",
+}
+
 SAFETY_FLAGS = re.compile(
     r"^\s*(export\s+)?(FOX_PATCH_VBMETA_FLAG|OF_PATCH_VBMETA_FLAG|OF_PATCH_AVB20"
     r"|OF_DISABLE_DM_VERITY\w*|OF_FORCE_DISABLE_DM_VERITY\w*"
@@ -259,6 +265,11 @@ def check_board(lineage):
                f"{len(lin) - len([n for n in lin if n in BOARD_SYNCED])} mapped or excluded")
 
 
+def stock_blob_listed(path):
+    with open(os.path.join(TREE, "recovery-stock-blobs.txt")) as f:
+        return any(l.split("#")[0].strip().split(":")[0] == path for l in f)
+
+
 def check_product(lineage):
     lin_files = [os.path.join(lineage, LINEAGE_COMMON, "common.mk"),
                  os.path.join(lineage, LINEAGE_DEVICE, "device.mk"),
@@ -286,6 +297,8 @@ def check_product(lineage):
         if p in fox_pkgs:
             continue
         if p in RECOVERY_PACKAGE_FILES and os.path.exists(os.path.join(TREE, "lineage", RECOVERY_PACKAGE_FILES[p])):
+            continue
+        if p in RECOVERY_PACKAGE_STOCK_BLOBS and stock_blob_listed(RECOVERY_PACKAGE_STOCK_BLOBS[p]):
             continue
         report("FAIL", "recovery", f"LineageOS package {p} has no equivalent here")
         bad += 1

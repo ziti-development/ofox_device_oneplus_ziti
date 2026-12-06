@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The stock QTI boot control HAL (recovery-stock-blobs.txt), as the stock
+# vendor declares it, with the recovery domain: the recovery policy has no
+# domain for the vendor HAL. Started on init by init.recovery.qcom.rc; the
+# recovery init does not start the early_hal class.
+
+service vendor.boot-hal-1-1 /vendor/bin/hw/android.hardware.boot@1.1-service
+    interface android.hardware.boot@1.0::IBootControl default
+    interface android.hardware.boot@1.1::IBootControl default
+    class early_hal
+    user root
+    group root
+    seclabel u:r:recovery:s0

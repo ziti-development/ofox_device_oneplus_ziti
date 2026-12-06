@@ -25,11 +25,12 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 TARGET_SCREEN_HEIGHT := 2400
 TARGET_SCREEN_WIDTH := 1080
 
-# Boot control: the QTI HAL, as in LineageOS. It sets the slot attributes in
-# the GPT that the bootloader reads; the AOSP default HAL does not. Needs
-# hardware/qcom-caf/bootctrl (see ORANGEFOX.md).
-PRODUCT_PACKAGES += \
-    android.hardware.boot-service.qti.recovery
+# Boot control: the stock QTI HAL from recovery-stock-blobs.txt (as the dodge
+# tree ships its stock HAL), not hardware/qcom-caf/bootctrl built here: its
+# gpt-utils needs generated_kernel_headers, which vendor/twrp makes only by
+# running headers_install on a kernel source tree, and this tree has a
+# prebuilt kernel. The QTI HAL sets the slot attributes in the GPT that the
+# bootloader reads; the AOSP default HAL does not.
 
 # fastbootd, without a fastboot HAL: fastbootd runs without one (no OEM
 # commands). LineageOS ships android.hardware.fastboot@1.1-impl.custom from

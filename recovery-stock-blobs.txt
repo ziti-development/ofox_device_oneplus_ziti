@@ -1,0 +1,18 @@
+# Stock vendor blobs for the recovery that the LineageOS vendor tree does not
+# carry, copied by tools/import-blobs.sh from a stock OxygenOS dump (LineageOS
+# builds these HALs from source instead). Proprietary: never committed here.
+#
+# Format: <path in the stock dump>:<path in the recovery root>
+#
+# Boot control: the stock QTI HIDL HAL, as the dodge tree ships its stock
+# boot HAL. update_engine_sideload needs it to write the inactive slot, and it
+# sets the slot attributes in the GPT that the bootloader reads. Building
+# hardware/qcom-caf/bootctrl instead needs generated kernel headers, which
+# vendor/twrp makes only from kernel source (this tree has a prebuilt kernel).
+# Started by init.recovery.qcom.rc with this tree's own
+# vendor/etc/init/android.hardware.boot@1.1-service.rc.
+vendor/bin/hw/android.hardware.boot@1.1-service:vendor/bin/hw/android.hardware.boot@1.1-service
+vendor/lib64/hw/android.hardware.boot@1.0-impl-1.1-qti.so:vendor/lib64/hw/android.hardware.boot@1.0-impl-1.1-qti.so
+vendor/lib64/libboot_control_qti.so:vendor/lib64/libboot_control_qti.so
+vendor/lib64/librecovery_updater.so:vendor/lib64/librecovery_updater.so
+vendor/etc/vintf/manifest/android.hardware.boot@1.1.xml:vendor/etc/vintf/manifest/android.hardware.boot@1.1.xml
