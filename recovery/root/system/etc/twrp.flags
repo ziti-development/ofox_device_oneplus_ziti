@@ -13,3 +13,9 @@
 /super              emmc    /dev/block/bootdevice/by-name/super             flags=display="Super";backup=1;flashimg=1
 # Calibration data: backup only, mounted read-only
 /mnt/vendor/persist ext4    /dev/block/bootdevice/by-name/persist           flags=display="Persist";backup=1;fsflags=ro
+# USB OTG. TWRP matches the sysfs path only up to its first '*', and the
+# LineageOS entry (/devices/platform/soc/*.ssusb/...) leaves
+# /devices/platform/soc/, which every UFS LUN also lives under: a late uevent
+# from one registered the internal partitions as wipeable "usbotg-N" storage.
+# This is the same path with the ziti controller named.
+/storage/usbotg     vfat    /devices/platform/soc/a600000.ssusb/a600000.dwc3/xhci-hcd.*.auto*  flags=display="USB OTG";storage;wipeingui;removable
