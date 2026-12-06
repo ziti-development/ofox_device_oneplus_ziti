@@ -47,6 +47,16 @@ on fs
     wait /dev/block/platform/${ro.boot.boot_devices}
     symlink /dev/block/platform/${ro.boot.boot_devices} /dev/block/bootdevice
 
+    # Sideload, fastbootd and backups are bound by the CPU (payload
+    # decompression, snapshot COW writes) and by UFS clock scaling, which
+    # starts each burst at the low gear; the transfer itself is USB 2.0 on
+    # ziti. Recovery runs briefly and on a cable: keep the cores on the
+    # performance governor and the UFS clocks at their maximum.
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy7/scaling_governor performance
+    write /sys/devices/platform/${ro.boot.boot_devices}/clkscale_enable 0
+
     # Load ADSP firmware for PMIC
     mkdir /firmware
     mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro context=u:object_r:firmware_file:s0
