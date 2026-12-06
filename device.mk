@@ -31,9 +31,14 @@ TARGET_SCREEN_WIDTH := 1080
 PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti.recovery
 
-# fastbootd
+# fastbootd, without a fastboot HAL: fastbootd runs without one (no OEM
+# commands). LineageOS ships android.hardware.fastboot@1.1-impl.custom from
+# hardware/lineage/interfaces, which OrangeFox does not have. The AOSP example
+# HAL is not a substitute: its device manifest fragment lands in the recovery
+# framework manifest, hwservicemanager then fails to parse it and exits, and
+# without hwservicemanager.ready the decryption services (qseecomd, Keymaster
+# 4.1) never start.
 PRODUCT_PACKAGES += \
-    android.hardware.fastboot-service.example_recovery \
     fastbootd
 
 # Decryption (device/qcom/twrp-common)

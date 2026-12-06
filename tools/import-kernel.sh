@@ -30,6 +30,7 @@ MKDTBOIMG=$FOX_TOP/system/libufdt/utils/src/mkdtboimg.py
 KERNEL_REPOS="common build/kernel build/bazel_common_rules soc-repo qcom/opensource/devicetree
     vendor/qcom/opensource/display-drivers vendor/qcom/opensource/mm-drivers
     vendor/qcom/opensource/graphics-kernel vendor/qcom/opensource/graphics-devicetree
+    vendor/qcom/opensource/securemsm-kernel
     vendor/qcom/sm7325 vendor/qcom/sm7325-devicetrees
     vendor/oplus/sm7325 vendor/oplus/sm7325-devicetrees vendor/oplus/sm7325-kernel"
 
