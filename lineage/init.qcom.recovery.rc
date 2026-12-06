@@ -31,9 +31,19 @@ on init
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
-    write /sys/class/udc/${ro.boot.usbcontroller}/device/../mode peripheral
+    # Ask the dwc3-msm glue for the peripheral role. With usb-role-switch in
+    # the device tree it creates the DWC3 core, and with it the UDC, only
+    # when a role is set; recovery has no ADSP to report one over
+    # pmic_glink, and /sys/class/udc/<udc> does not exist before this.
+    write /sys/devices/platform/soc/a600000.ssusb/mode peripheral
 
 on fs
+    # Let adb shell (group log) read the previous boot's ramoops records, as
+    # system/core/rootdir/init.rc does for the system. Recovery mounts pstore
+    # root-only, and a user build has no root shell to read it with.
+    chown system log /sys/fs/pstore
+    chmod 0550 /sys/fs/pstore
+
     wait /dev/block/platform/${ro.boot.boot_devices}
     symlink /dev/block/platform/${ro.boot.boot_devices} /dev/block/bootdevice
 
