@@ -88,7 +88,10 @@ tools/import-kernel.sh --build    # builds ziti_dist into prebuilt/dist, imports
 tools/import-kernel.sh DIST       # imports an existing ziti_dist
 ```
 
-`--build` runs the same Kleaf target and stamp settings as
+`ziti_dist` is the unmodified GKI kernel (ACK android16-6.12) with the CLO
+SoC layer (`soc-repo`, lahaina perf modules), the CLO display (`msm_drm`) and
+GPU (`msm_kgsl`) techpacks and the CLO Yupik device tree with the Ziti
+additions. `--build` runs the same Kleaf target and stamp settings as
 `vendor/lineage/build/tasks/kernel.mk`. The import:
 
 - checks that each module in the two lists is in the dist, has its
@@ -96,8 +99,10 @@ tools/import-kernel.sh DIST       # imports an existing ziti_dist
   vermagic;
 - copies `Image`, `*.dtb` and the listed modules, and packs `*.dtbo` into
   `dtbo.img` (two entries today, one per OPlus project: 22813, 22867);
-- writes `PROVENANCE`: the kernel release, each kernel repository's revision
-  and uncommitted-change count, and SHA-256 sums.
+- writes `PROVENANCE`: the kernel release, the revision and
+  uncommitted-change count of each repository `ziti_dist` is built from
+  (`KERNEL_REPOS`: ACK, the build rules, the CLO SoC layer, devicetree and
+  techpacks, the Qualcomm and OnePlus trees), and SHA-256 sums.
 
 The module lists belong to the kernel tree
 (`vendor/oplus/sm7325-kernel/ziti/modules.vendor_ramdisk*`), and `ziti_dist`
