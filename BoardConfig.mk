@@ -145,7 +145,7 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_
 # prebuilt/recovery/root holds the decryption blobs (tools/import-blobs.sh)
 TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH) $(DEVICE_PATH)/prebuilt
 
-TARGET_OTA_ASSERT_DEVICE := ziti
+TARGET_OTA_ASSERT_DEVICE := ziti,OP5953L1
 TARGET_NO_BOOTLOADER := true
 
 # Decryption: FBE v2 with wrapped keys and metadata encryption, as in
