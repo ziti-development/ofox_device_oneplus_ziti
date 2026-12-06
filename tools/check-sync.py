@@ -47,6 +47,7 @@ VERBATIM = {
     "fstab.default": LINEAGE_COMMON + "/init/fstab.default",
     "init.qcom.recovery.rc": LINEAGE_COMMON + "/init/init.qcom.recovery.rc",
     "init.oplus.hw.rc": LINEAGE_COMMON + "/init/init.oplus.hw.rc",
+    "ueventd.qcom.rc": LINEAGE_COMMON + "/init/ueventd.qcom.rc",
 }
 
 # BoardConfig variables repeated here with the same value

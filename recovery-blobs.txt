@@ -14,6 +14,8 @@ vendor/lib64/libQSEEComAPI.so:vendor/lib64/libQSEEComAPI.so
 vendor/lib64/libdrmfs.so:vendor/lib64/libdrmfs.so
 vendor/lib64/libdiag.so:vendor/lib64/libdiag.so
 # qseecomd listeners
+# GP file system listener (libdrmfs.so) storage paths
+vendor/etc/gpfspath_oem_config.xml:vendor/etc/gpfspath_oem_config.xml
 vendor/lib64/libGPreqcancel.so:vendor/lib64/libGPreqcancel.so
 vendor/lib64/libGPreqcancel_svc.so:vendor/lib64/libGPreqcancel_svc.so
 vendor/lib64/libdrmtime.so:vendor/lib64/libdrmtime.so

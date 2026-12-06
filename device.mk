@@ -58,5 +58,19 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/lineage/init.qcom.recovery.rc:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/init/init.qcom.recovery.rc \
     $(LOCAL_PATH)/lineage/init.oplus.hw.rc:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/init/init.oplus.hw.rc
 
+# Device node permissions from the LineageOS tree. qseecomd drops to the
+# system user, and its RPMB listener opens the UFS RPMB node
+# /dev/0:0:0:49476; without these rules the node stays root-only, the
+# Keymaster TA cannot check its rollback-resistant keys, and the metadata
+# key fails to load (begin returns INCOMPATIBLE_BLOCK_MODE).
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/lineage/ueventd.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/etc/ueventd.rc
+
+# Task profiles for the recovery. AOSP installs task_profiles.json only to
+# the system partition; without it logd aborts at start (no
+# SCHED_SP_BACKGROUND profile) and there is no logcat.
+PRODUCT_COPY_FILES += \
+    system/core/libprocessgroup/profiles/task_profiles.json:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/task_profiles.json
+
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
