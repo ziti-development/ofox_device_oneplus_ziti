@@ -58,6 +58,7 @@ BOARD_KERNEL_CMDLINE := \
     androidboot.boot_devices=soc/1d84000.ufshc \
     androidboot.first_stage_console=2 \
     androidboot.hardware=qcom \
+    androidboot.load_modules_parallel=true \
     androidboot.memcg=1 \
     androidboot.usbcontroller=a600000.dwc3 \
     cgroup.memory=nokmem,nosocket \
@@ -65,6 +66,12 @@ BOARD_KERNEL_CMDLINE := \
     pcie_ports=compat \
     ip6table_raw.raw_before_defrag=1 \
     iptable_raw.raw_before_defrag=1
+# Bring-up, as in the LineageOS ziti BoardConfig: no /dev/kmsg rate limit,
+# so pstore keeps every init message.
+BOARD_KERNEL_CMDLINE += printk.devkmsg=on
+# Bring-up: store the panic/oops dump uncompressed. A compressed dump that is
+# partly damaged by the reset cannot be read at all ("zlib_inflate() failed").
+BOARD_KERNEL_CMDLINE += pstore.compress=none
 BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_SEPARATED_DTBO := true
