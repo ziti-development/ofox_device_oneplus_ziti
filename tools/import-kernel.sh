@@ -28,9 +28,7 @@ MKDTBOIMG=$FOX_TOP/system/libufdt/utils/src/mkdtboimg.py
 # layer and techpacks with their build rules, the workspace glue
 # (vendor/qcom/sm7325) and the Qualcomm and OnePlus device trees and modules.
 KERNEL_REPOS="common build/kernel build/bazel_common_rules soc-repo qcom/opensource/devicetree
-    vendor/qcom/opensource/display-drivers vendor/qcom/opensource/mm-drivers
-    vendor/qcom/opensource/graphics-kernel vendor/qcom/opensource/graphics-devicetree
-    vendor/qcom/opensource/securemsm-kernel
+    vendor/qcom/opensource
     vendor/qcom/sm7325 vendor/qcom/sm7325-devicetrees
     vendor/oplus/sm7325 vendor/oplus/sm7325-devicetrees vendor/oplus/sm7325-kernel"
 
