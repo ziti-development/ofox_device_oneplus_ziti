@@ -110,7 +110,7 @@ TARGET_SCREEN_DENSITY := 420
 # Recovery
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
-TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/lineage/fstab.default
+TARGET_RECOVERY_FSTAB_GENRULE := gen_fstab_ziti_recovery
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_UI_MARGIN_HEIGHT := 103
 TARGET_USERIMAGES_USE_EXT4 := true
@@ -170,6 +170,9 @@ TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
+# Decrypt with the recovery's fstab (no checkpoint=fs, Android.bp) instead of
+# the ROM's /vendor/etc/fstab.default, which has the same entries.
+TW_SKIP_ADDITIONAL_FSTAB := true
 
 #
 # libsysutils: the recovery binary links it when built with

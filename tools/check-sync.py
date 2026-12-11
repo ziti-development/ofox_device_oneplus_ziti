@@ -90,7 +90,8 @@ BOARD_PENDING = {}
 
 # BoardConfig variables checked in another way
 BOARD_MAPPED = {
-    "TARGET_RECOVERY_FSTAB": "same file, checked byte for byte (files: fstab.default)",
+    "TARGET_RECOVERY_FSTAB": "TARGET_RECOVERY_FSTAB_GENRULE: lineage/fstab.default (checked byte for byte) "
+                             "without checkpoint=fs",
     "TARGET_KERNEL_SOURCE": "kernel comes from ziti_dist (kernel check)",
     "TARGET_KERNEL_CONFIG": "kernel comes from ziti_dist (kernel check)",
     "TARGET_KERNEL_NO_GCC": "kernel comes from ziti_dist (kernel check)",

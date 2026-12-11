@@ -33,9 +33,11 @@ step.
 BoardConfig.mk          LineageOS values (checked), kernel import, recovery flags
 device.mk, twrp_ziti.mk product; LineageOS values marked and checked
 vendorsetup.sh          OrangeFox build settings
-Android.bp              fstab.default module, same as LineageOS
+Android.bp              fstab.default module, same as LineageOS, and the
+                        recovery fstab made from it
 lineage/                verbatim LineageOS files and the revisions they came from
-  fstab.default         TARGET_RECOVERY_FSTAB and the first-stage fstab
+  fstab.default         the first-stage fstab, and the recovery fstab
+                        without checkpoint=fs
   init.qcom.recovery.rc, init.oplus.hw.rc
   SOURCES
 recovery/root/          recovery-only files (decryption import, twrp.flags, HALs)
@@ -157,6 +159,14 @@ vendor tree (`vendor/oneplus/sm8350-common/proprietary`) into `prebuilt/`.
 They are proprietary and never committed. The script checks that the
 `vendor/lib64` libraries each blob links against are listed; the `qseecomd`
 listener libraries are listed because it `dlopen()`s them.
+
+The recovery fstab is `lineage/fstab.default` without `checkpoint=fs`. With
+that flag, vold mounts `/data` with `checkpoint=disable` while the booted slot
+is not marked successful, which is the case after every flash until the ROM
+has booted, and f2fs then drops everything the recovery wrote to `/data` at
+the next mount. `TW_SKIP_ADDITIONAL_FSTAB` makes the recovery decrypt with
+this fstab instead of the ROM's `/vendor/etc/fstab.default`. The ROM and the
+first-stage fstab keep the flag.
 
 On the 6.12 kernel, decryption is not expected to work yet. The CLO layer
 has the UFS inline crypto with HWKM (`ufshcd-crypto-qti`, `qcom_ice`), but
