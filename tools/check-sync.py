@@ -37,17 +37,16 @@ import xml.etree.ElementTree as ET
 TREE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOX_TOP = os.path.abspath(os.path.join(TREE, "..", "..", ".."))
 
-LINEAGE_COMMON = "device/oneplus/sm8350-common"
 LINEAGE_DEVICE = "device/oneplus/ziti"
 KERNEL_PLATFORM = "kernel/platform/kernel-6.12"
 KERNEL_INTEGRATION = "vendor/oneplus/sm7325"
 
 # lineage/<name> <- LineageOS file
 VERBATIM = {
-    "fstab.default": LINEAGE_COMMON + "/init/fstab.default",
-    "init.qcom.recovery.rc": LINEAGE_COMMON + "/init/init.qcom.recovery.rc",
-    "init.oplus.hw.rc": LINEAGE_COMMON + "/init/init.oplus.hw.rc",
-    "ueventd.qcom.rc": LINEAGE_COMMON + "/init/ueventd.qcom.rc",
+    "fstab.default": LINEAGE_DEVICE + "/init/fstab.default",
+    "init.qcom.recovery.rc": LINEAGE_DEVICE + "/init/init.qcom.recovery.rc",
+    "init.oplus.hw.rc": LINEAGE_DEVICE + "/init/init.oplus.hw.rc",
+    "ueventd.qcom.rc": LINEAGE_DEVICE + "/init/ueventd.qcom.rc",
 }
 
 # BoardConfig variables repeated here with the same value
@@ -222,7 +221,7 @@ def git(path, *args):
 
 
 def check_board(lineage):
-    lin, _ = parse_mk([os.path.join(lineage, LINEAGE_COMMON, "BoardConfigCommon.mk"),
+    lin, _ = parse_mk([os.path.join(lineage, LINEAGE_DEVICE, "BoardConfigCommon.mk"),
                        os.path.join(lineage, LINEAGE_DEVICE, "BoardConfig.mk")])
     fox, _ = parse_mk([os.path.join(TREE, "BoardConfig.mk")])
     bad = 0
@@ -272,7 +271,7 @@ def stock_blob_listed(path):
 
 
 def check_product(lineage):
-    lin_files = [os.path.join(lineage, LINEAGE_COMMON, "common.mk"),
+    lin_files = [os.path.join(lineage, LINEAGE_DEVICE, "common.mk"),
                  os.path.join(lineage, LINEAGE_DEVICE, "device.mk"),
                  os.path.join(lineage, LINEAGE_DEVICE, "lineage_ziti.mk")]
     fox_files = [os.path.join(TREE, "device.mk"), os.path.join(TREE, "twrp_ziti.mk")]
@@ -313,7 +312,7 @@ def check_files(lineage, update):
             shutil.copyfile(os.path.join(lineage, src), os.path.join(TREE, "lineage", dst))
         with open(os.path.join(TREE, "lineage", "SOURCES"), "w") as f:
             f.write("# LineageOS revisions the files in this directory were copied from\n")
-            for repo in (LINEAGE_COMMON, LINEAGE_DEVICE):
+            for repo in (LINEAGE_DEVICE,):
                 f.write(f"{repo} {git(os.path.join(lineage, repo), 'rev-parse', 'HEAD')}\n")
     bad = 0
     for dst, src in VERBATIM.items():
@@ -335,7 +334,7 @@ def check_files(lineage, update):
             cur = git(os.path.join(lineage, repo), "rev-parse", "HEAD")
             if cur != rev:
                 report("NOTE", "files", f"{repo} moved since the last --update ({rev[:12]} -> {(cur or '?')[:12]})")
-    for repo in (LINEAGE_COMMON, LINEAGE_DEVICE):
+    for repo in (LINEAGE_DEVICE,):
         dirty = git(os.path.join(lineage, repo), "status", "--porcelain")
         if dirty:
             report("WARN", "files", f"{repo} has uncommitted changes; the comparison uses the working tree")
@@ -346,7 +345,7 @@ def hal_key(hal):
 
 
 def check_vintf(lineage):
-    lin = ET.parse(os.path.join(lineage, LINEAGE_COMMON, "vintf", "manifest.xml")).getroot()
+    lin = ET.parse(os.path.join(lineage, LINEAGE_DEVICE, "vintf", "manifest.xml")).getroot()
     fox = ET.parse(os.path.join(TREE, "recovery/root/vendor/etc/vintf/manifest.xml")).getroot()
     lin_hals = [hal_key(h) for h in lin.findall("hal")]
     bad = 0
@@ -364,7 +363,7 @@ def strip_list(path):
 
 def check_kernel(lineage):
     plat = os.path.join(lineage, KERNEL_PLATFORM)
-    lin, _ = parse_mk([os.path.join(lineage, LINEAGE_COMMON, "BoardConfigCommon.mk"),
+    lin, _ = parse_mk([os.path.join(lineage, LINEAGE_DEVICE, "BoardConfigCommon.mk"),
                        os.path.join(lineage, LINEAGE_DEVICE, "BoardConfig.mk")])
     prov_path = os.path.join(TREE, "prebuilt", "kernel", "PROVENANCE")
     if not os.path.exists(prov_path):

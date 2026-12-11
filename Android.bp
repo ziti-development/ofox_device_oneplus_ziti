@@ -5,7 +5,7 @@
 soong_namespace {
 }
 
-// Same module as device/oneplus/sm8350-common/init/Android.bp, from the
+// Same module as device/oneplus/ziti/init/Android.bp, from the
 // verbatim copy in lineage/.
 prebuilt_etc {
     name: "fstab.default",

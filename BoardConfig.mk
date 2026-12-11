@@ -4,7 +4,7 @@
 # OrangeFox recovery for the OnePlus Nord CE 3 5G (ziti, CPH2569).
 #
 # The first part repeats the LineageOS device tree
-# (device/oneplus/sm8350-common/BoardConfigCommon.mk and
+# (device/oneplus/ziti/BoardConfigCommon.mk and
 # device/oneplus/ziti/BoardConfig.mk) with the same values, because the
 # vendor_boot built here is the one the ROM boots with. tools/check-sync.py
 # compares every variable; change them in the LineageOS tree first.

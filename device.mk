@@ -1,8 +1,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# Values marked "LineageOS" follow device/oneplus/{sm8350-common/common.mk,
-# ziti/device.mk}; tools/check-sync.py compares them.
+# Values marked "LineageOS" follow device/oneplus/ziti/{common.mk,
+# device.mk}; tools/check-sync.py compares them.
 #
 
 LOCAL_PATH := device/oneplus/ziti

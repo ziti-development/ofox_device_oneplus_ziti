@@ -8,7 +8,7 @@
 
 import /init.recovery.qcom_decrypt.rc
 
-# As in the LineageOS sm8350-common vendor.prop and the stock vendor
+# As in the LineageOS ziti vendor.prop and the stock vendor
 # build.prop: ziti has no SPU. Without this the QTI Gatekeeper tries to set up
 # the SPU on the first verify, its ION request (a secure heap that does not
 # exist on this SoC) fails, and it aborts, so every PIN reads as wrong.
@@ -22,7 +22,7 @@ on init
     # client waits for it forever. fastbootd asks for it before it sets up
     # USB and never showed up on the host.
     start health-hal-2-1
-    # As init.qti.kernel.rc in the LineageOS sm8350-common tree: the kernel's
+    # As init.qti.kernel.rc in the LineageOS ziti tree: the kernel's
     # own firmware search path has no ADSP image, and without this
     # request_firmware() fails at once instead of asking ueventd, which looks
     # in /firmware/image.

@@ -1,5 +1,5 @@
 # Stock vendor blobs for recovery decryption, copied by tools/import-blobs.sh
-# from the LineageOS vendor tree (vendor/oneplus/sm8350-common/proprietary,
+# from the LineageOS vendor tree (vendor/oneplus/ziti/proprietary,
 # extracted from stock by the LineageOS extract-files.py). Proprietary: never
 # committed here.
 #

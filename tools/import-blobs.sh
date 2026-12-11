@@ -16,7 +16,7 @@ set -euo pipefail
 
 TREE=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 LINEAGE_TOP=${1:-${LINEAGE_TOP:-/nvme/lunaris}}
-SRC=$LINEAGE_TOP/vendor/oneplus/sm8350-common/proprietary
+SRC=$LINEAGE_TOP/vendor/oneplus/ziti/proprietary
 STOCK=${STOCK_DUMP:-/harddrive/Amit/android/oxygenos/2001_a63311111e324e88ad1cd70ec52b7da3}
 OUT=$TREE/prebuilt/recovery/root
 LIST=$TREE/recovery-blobs.txt
@@ -76,7 +76,7 @@ install_entries "$STOCK" "$stock_entries"
 
 {
     echo "source: $SRC"
-    vt=$LINEAGE_TOP/vendor/oneplus/sm8350-common
+    vt=$LINEAGE_TOP/vendor/oneplus/ziti
     echo "vendor tree: $(git -C "$vt" rev-parse HEAD 2>/dev/null || echo unknown)"
     echo "vendor tree uncommitted changes: $(git -C "$vt" status --porcelain 2>/dev/null | wc -l)"
     echo "stock dump: $STOCK"

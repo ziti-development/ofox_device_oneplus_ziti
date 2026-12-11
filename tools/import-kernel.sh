@@ -37,7 +37,7 @@ if [ "$1" = --build ]; then
     DIST=$TREE/prebuilt/dist
     manifest=$TREE/prebuilt/kernel-manifest.xml
     mkdir -p "$TREE/prebuilt"
-    (cd "$LINEAGE_TOP" && python3 device/oneplus/sm8350-common/kernel/gen-kleaf-manifest.py 6.12) > "$manifest"
+    (cd "$LINEAGE_TOP" && python3 device/oneplus/ziti/kernel/gen-kleaf-manifest.py 6.12) > "$manifest"
     rm -rf "$DIST"
     (cd "$PLAT" && ./tools/bazel run --repo_manifest="$PLAT:$manifest" --config=stamp \
         --cpu=arm64 //vendor/oneplus/sm7325/ziti:ziti_dist -- --destdir="$DIST")
