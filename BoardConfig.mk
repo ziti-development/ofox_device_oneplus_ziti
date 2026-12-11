@@ -132,7 +132,7 @@ VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 ZITI_KERNEL_DIR := $(DEVICE_PATH)/prebuilt/kernel
 
 ifeq ($(wildcard $(ZITI_KERNEL_DIR)/PROVENANCE),)
-$(error ziti: no kernel in $(ZITI_KERNEL_DIR). Run $(DEVICE_PATH)/tools/import-kernel.sh; see ORANGEFOX.md)
+$(error ziti: no kernel in $(ZITI_KERNEL_DIR). Run $(DEVICE_PATH)/tools/import-kernel.sh --build)
 endif
 
 TARGET_PREBUILT_KERNEL := $(ZITI_KERNEL_DIR)/Image
