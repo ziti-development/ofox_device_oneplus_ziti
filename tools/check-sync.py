@@ -439,6 +439,14 @@ def check_patch(lineage):
         report("OK", "patch", f"OrangeFox {frel} {fpatch} <= LineageOS {lrel} {lpatch}")
 
 
+def is_elf(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read(4) == b"\x7fELF"
+    except OSError:
+        return False
+
+
 def check_safety():
     bad = 0
     for root, dirs, files in os.walk(TREE):
@@ -454,9 +462,10 @@ def check_safety():
             for m in SAFETY_FLAGS.finditer(text):
                 report("FAIL", "safety", f"{os.path.relpath(p, TREE)} enables {m.group(2)}")
                 bad += 1
-    tracked = (git(TREE, "ls-files") or "").split("\n")
+    tracked = [t for t in (git(TREE, "ls-files") or "").split("\n") if t]
     binaries = [t for t in tracked if t.startswith("prebuilt/") or
-                re.search(r"(\.ko|\.img|\.so|\.dtb|\.dtbo|/Image)$", t) or t == "Image"]
+                re.search(r"(\.ko|\.img|\.so|\.dtb|\.dtbo|/Image)$", t) or t == "Image" or
+                is_elf(os.path.join(TREE, t))]
     for t in binaries:
         report("FAIL", "safety", f"binary or prebuilt file tracked in git: {t}")
         bad += 1
