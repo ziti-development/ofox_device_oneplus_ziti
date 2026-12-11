@@ -10,7 +10,7 @@
 /vbmeta             emmc    /dev/block/bootdevice/by-name/vbmeta            flags=display="VBMeta";backup=1;flashimg=1;slotselect
 /vbmeta_system      emmc    /dev/block/bootdevice/by-name/vbmeta_system     flags=display="VBMeta system";backup=1;flashimg=1;slotselect
 /vbmeta_vendor      emmc    /dev/block/bootdevice/by-name/vbmeta_vendor     flags=display="VBMeta vendor";backup=1;flashimg=1;slotselect
-/super              emmc    /dev/block/bootdevice/by-name/super             flags=display="Super";backup=1;flashimg=1
+# No /super entry: the recovery adds its own (backup and image flashing).
 # Calibration data: backup only, mounted read-only
 /mnt/vendor/persist ext4    /dev/block/bootdevice/by-name/persist           flags=display="Persist";backup=1;fsflags=ro
 # Removable storage, in place of the LineageOS /storage/sdcard1 and
