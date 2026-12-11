@@ -99,7 +99,6 @@ BOARD_MAPPED = {
     "TARGET_KERNEL_PLATFORM_TARGET": "kernel comes from ziti_dist (kernel check)",
     "TARGET_KERNEL_MIXED_MODE": "kernel comes from ziti_dist (kernel check)",
     "ZITI_KERNEL_LISTS": "module lists from the kernel integration (kernel check)",
-    "ZITI_KERNEL_PREBUILT": "kernel staged by stage-prebuilt.sh (kernel check)",
     "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "module lists from the kernel integration (kernel check)",
     "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "module lists from the kernel integration (kernel check)",
     "BOOT_KERNEL_MODULES": "module lists from the kernel integration (kernel check)",
@@ -398,16 +397,6 @@ def check_kernel(lineage):
     src = lin.get("TARGET_KERNEL_SOURCE")
     if src == KERNEL_INTEGRATION + "/ziti" and lin.get("TARGET_KERNEL_PLATFORM_TARGET") == "ziti":
         report("OK", "kernel", "LineageOS builds the same ziti_dist")
-        # Or installs the one sm7325-kernel/tools/stage-prebuilt.sh staged
-        staged = os.path.join(plat, KERNEL_INTEGRATION, "ziti", "prebuilt")
-        if os.path.exists(os.path.join(staged, "PROVENANCE")):
-            ours = re.search(r"^(\S+)  Image$", prov, re.M)
-            theirs = re.search(r"^(\S+)  dist/Image$", open(os.path.join(staged, "PROVENANCE")).read(), re.M)
-            if ours and theirs and ours.group(1) == theirs.group(1):
-                report("OK", "kernel", "LineageOS uses its staged prebuilt, the same Image as prebuilt/kernel")
-            else:
-                report("WARN", "kernel", "LineageOS uses its staged prebuilt, a different Image; "
-                       f"import it with tools/import-kernel.sh {staged}/dist")
     else:
         report("NOTE", "kernel", f"LineageOS still builds TARGET_KERNEL_SOURCE={src}; "
                "ROM and recovery kernels differ until the device tree switches to ziti_dist")
