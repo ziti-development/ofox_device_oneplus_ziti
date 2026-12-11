@@ -201,6 +201,10 @@ TW_MAX_BRIGHTNESS := 4095
 TW_DEFAULT_BRIGHTNESS := 400
 TW_THEME := portrait_hdpi
 
+# Battery: read /sys/class/power_supply/battery (oplus_chg) directly. The
+# recovery has no health HAL, and without one it shows 100% and charging.
+TW_USE_LEGACY_BATTERY_SERVICES := true
+
 # Tools
 # logcat and logd in the recovery, for adb logcat while debugging
 TWRP_INCLUDE_LOGCAT := true
