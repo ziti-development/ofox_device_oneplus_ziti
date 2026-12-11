@@ -15,7 +15,7 @@ OrangeFox tree (/nvme/ofox/device/oneplus/ziti)      ◄── tools/check-sync.
         ▲
         │ Image, DTB, vendor_boot modules and their lists
 Kernel tree (/nvme/lunaris/kernel/platform/kernel-6.12)
-  //vendor/oplus/sm7325-kernel/ziti:ziti_dist
+  //vendor/oneplus/sm7325/ziti:ziti_dist
 ```
 
 The vendor_boot this tree builds is also the one the ROM boots with. Ziti uses
@@ -94,7 +94,7 @@ tools/import-kernel.sh DIST       # imports an existing ziti_dist
 ```
 
 `ziti_dist` is the unmodified GKI kernel (ACK android16-6.12) with the CLO
-SoC layer (`soc-repo`, lahaina perf modules), the CLO display (`msm_drm`) and
+SoC layer (`vendor/oneplus/sm7325`, lahaina perf modules), the CLO display (`msm_drm`) and
 GPU (`msm_kgsl`) techpacks and the CLO Yupik device tree with the Ziti
 additions. `--build` runs the same Kleaf target and stamp settings as
 `vendor/lineage/build/tasks/kernel.mk`. The import:
@@ -106,11 +106,11 @@ additions. `--build` runs the same Kleaf target and stamp settings as
   `dtbo.img` (two entries today, one per OPlus project: 22813, 22867);
 - writes `PROVENANCE`: the kernel release, the revision and
   uncommitted-change count of each repository `ziti_dist` is built from
-  (`KERNEL_REPOS`: ACK, the build rules, the CLO SoC layer, devicetree and
-  techpacks, the Qualcomm and OnePlus trees), and SHA-256 sums.
+  (`KERNEL_REPOS`: ACK, the build rules and the three SM7325 kernel
+  repositories), and SHA-256 sums.
 
 The module lists belong to the kernel tree
-(`vendor/oplus/sm7325-kernel/ziti/modules.vendor_ramdisk*`), and `ziti_dist`
+(`vendor/oneplus/sm7325/ziti/modules.vendor_ramdisk*`), and `ziti_dist`
 ships them. The LineageOS tree reads the same files (`ZITI_KERNEL_LISTS` in
 `ziti/BoardConfig.mk`), and the kernel check verifies that.
 

@@ -24,13 +24,10 @@ LINEAGE_TOP=${LINEAGE_TOP:-/nvme/lunaris}
 PLAT=$LINEAGE_TOP/kernel/platform/kernel-6.12
 OUT=$TREE/prebuilt/kernel
 MKDTBOIMG=$FOX_TOP/system/libufdt/utils/src/mkdtboimg.py
-# Every repository ziti_dist is built from: ACK, the AOSP build, the CLO SoC
-# layer and techpacks with their build rules, the workspace glue
-# (vendor/qcom/sm7325) and the Qualcomm and OnePlus device trees and modules.
-KERNEL_REPOS="common build/kernel build/bazel_common_rules soc-repo qcom/opensource/devicetree
-    vendor/qcom/opensource
-    vendor/qcom/sm7325 vendor/qcom/sm7325-devicetrees
-    vendor/oplus/sm7325 vendor/oplus/sm7325-devicetrees vendor/oplus/sm7325-kernel"
+# Every repository ziti_dist is built from: ACK, the AOSP build rules and the
+# three SM7325 kernel repositories (SoC layer, modules, device trees).
+KERNEL_REPOS="common build/kernel build/bazel_common_rules vendor/oneplus/sm7325
+    vendor/oneplus/sm7325-modules vendor/oneplus/sm7325-devicetrees"
 
 die() { echo "import-kernel: $*" >&2; exit 1; }
 
@@ -43,7 +40,7 @@ if [ "$1" = --build ]; then
     (cd "$LINEAGE_TOP" && python3 device/oneplus/sm8350-common/kernel/gen-kleaf-manifest.py 6.12) > "$manifest"
     rm -rf "$DIST"
     (cd "$PLAT" && ./tools/bazel run --repo_manifest="$PLAT:$manifest" --config=stamp \
-        --cpu=arm64 //vendor/oplus/sm7325-kernel/ziti:ziti_dist -- --destdir="$DIST")
+        --cpu=arm64 //vendor/oneplus/sm7325/ziti:ziti_dist -- --destdir="$DIST")
     built=yes
 else
     DIST=$(cd "$1" && pwd)

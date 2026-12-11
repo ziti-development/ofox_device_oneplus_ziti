@@ -40,7 +40,7 @@ FOX_TOP = os.path.abspath(os.path.join(TREE, "..", "..", ".."))
 LINEAGE_COMMON = "device/oneplus/sm8350-common"
 LINEAGE_DEVICE = "device/oneplus/ziti"
 KERNEL_PLATFORM = "kernel/platform/kernel-6.12"
-KERNEL_INTEGRATION = "vendor/oplus/sm7325-kernel"
+KERNEL_INTEGRATION = "vendor/oneplus/sm7325"
 
 # lineage/<name> <- LineageOS file
 VERBATIM = {
