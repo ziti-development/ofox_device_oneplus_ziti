@@ -14,14 +14,19 @@ prebuilt_etc {
     vendor_ramdisk_available: true,
 }
 
-// The recovery's fstab: lineage/fstab.default without checkpoint=fs. With it,
-// vold mounts /data with checkpoint=disable while the booted slot is not
-// marked successful, as right after a flash, and f2fs then drops everything
-// the recovery wrote to /data (settings, backups, pushed files) at the next
-// mount. The ROM keeps the flag through its own fstab.
+// The recovery's fstab, made from lineage/fstab.default:
+// - without checkpoint=fs. With it, vold mounts /data with checkpoint=disable
+//   while the booted slot is not marked successful, as right after a flash,
+//   and f2fs then drops everything the recovery wrote to /data (settings,
+//   backups, pushed files) at the next mount. The ROM keeps the flag through
+//   its own fstab.
+// - without the voldmanaged entries (SD card, USB OTG). TWRP finds partitions
+//   by the first component of their mount point, so it never finds
+//   /storage/sdcard1 or /storage/usbotg; twrp.flags declares them instead.
 genrule {
     name: "gen_fstab_ziti_recovery",
     srcs: ["lineage/fstab.default"],
     out: ["fstab.ziti.recovery"],
-    cmd: "sed -e 's/,checkpoint=fs//' $(in) > $(out) && ! grep -q checkpoint=fs $(out)",
+    cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' $(in) > $(out) && " +
+        "! grep -q -e checkpoint=fs -e voldmanaged= $(out)",
 }

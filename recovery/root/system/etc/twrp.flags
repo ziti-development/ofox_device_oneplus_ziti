@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# Partitions and flags TWRP needs on top of TARGET_RECOVERY_FSTAB
-# (lineage/fstab.default, the LineageOS fstab, unchanged).
+# Partitions and flags TWRP needs on top of the recovery fstab
+# (gen_fstab_ziti_recovery in Android.bp, made from lineage/fstab.default).
 #
 # mount point       fstype  device                                          flags
 /boot               emmc    /dev/block/bootdevice/by-name/boot              flags=display="Boot";backup=1;flashimg=1;slotselect
@@ -13,9 +13,13 @@
 /super              emmc    /dev/block/bootdevice/by-name/super             flags=display="Super";backup=1;flashimg=1
 # Calibration data: backup only, mounted read-only
 /mnt/vendor/persist ext4    /dev/block/bootdevice/by-name/persist           flags=display="Persist";backup=1;fsflags=ro
+# Removable storage, in place of the LineageOS /storage/sdcard1 and
+# /storage/usbotg entries, which the recovery fstab drops (Android.bp): TWRP
+# finds partitions by the first component of their mount point.
+/external_sd        auto    /dev/block/mmcblk1p1  /dev/block/mmcblk1    flags=display="MicroSD";storage;wipeingui;removable
 # USB OTG. TWRP matches the sysfs path only up to its first '*', and the
-# LineageOS entry (/devices/platform/soc/*.ssusb/...) leaves
+# LineageOS path (/devices/platform/soc/*.ssusb/...) leaves
 # /devices/platform/soc/, which every UFS LUN also lives under: a late uevent
 # from one registered the internal partitions as wipeable "usbotg-N" storage.
 # This is the same path with the ziti controller named.
-/storage/usbotg     vfat    /devices/platform/soc/a600000.ssusb/a600000.dwc3/xhci-hcd.*.auto*  flags=display="USB OTG";storage;wipeingui;removable
+/usb_otg            auto    /devices/platform/soc/a600000.ssusb/a600000.dwc3/xhci-hcd.*.auto*  flags=display="USB OTG";storage;wipeingui;removable

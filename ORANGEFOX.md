@@ -37,7 +37,7 @@ Android.bp              fstab.default module, same as LineageOS, and the
                         recovery fstab made from it
 lineage/                verbatim LineageOS files and the revisions they came from
   fstab.default         the first-stage fstab, and the recovery fstab
-                        without checkpoint=fs
+                        without checkpoint=fs and the voldmanaged entries
   init.qcom.recovery.rc, init.oplus.hw.rc
   SOURCES
 recovery/root/          recovery-only files (decryption import, twrp.flags, HALs)
@@ -167,6 +167,13 @@ has booted, and f2fs then drops everything the recovery wrote to `/data` at
 the next mount. `TW_SKIP_ADDITIONAL_FSTAB` makes the recovery decrypt with
 this fstab instead of the ROM's `/vendor/etc/fstab.default`. The ROM and the
 first-stage fstab keep the flag.
+
+The recovery fstab also drops the vold-managed SD card and USB OTG entries
+(`/storage/sdcard1`, `/storage/usbotg`). TWRP finds partitions by the first
+component of their mount point, so it never found those mount points: the
+SD card did not show up, and an error about its parent partition was logged
+after decryption. `twrp.flags` declares them as `/external_sd` and
+`/usb_otg`.
 
 On the 6.12 kernel, decryption is not expected to work yet. The CLO layer
 has the UFS inline crypto with HWKM (`ufshcd-crypto-qti`, `qcom_ice`), but
