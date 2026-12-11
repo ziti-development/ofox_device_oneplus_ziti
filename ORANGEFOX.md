@@ -46,7 +46,8 @@ tools/
   import-kernel.sh      build or take a ziti_dist and import it
   import-blobs.sh       copy the blobs from the LineageOS vendor tree and the
                         stock dump (STOCK_DUMP)
-prebuilt/               imported kernel and blobs (git-ignored)
+  import-otaripper.sh   copy the high-speed flash extractor
+prebuilt/               imported kernel, blobs and otaripper (git-ignored)
 ```
 
 ## Sync rules
@@ -165,6 +166,15 @@ techpack, which `ziti_dist` does not build yet (kernel tree,
 `docs/CLO_PLATFORM.md`). The recovery must not format data or turn
 encryption off to work around this.
 
+## High-speed flash
+
+The recovery's high-speed flash (bootable/recovery branch `high-speed-flash`)
+writes the payload partitions with `/system/bin/otaripper`, a static aarch64
+build of https://github.com/khargosxh18/otaripper. `tools/import-otaripper.sh`
+copies the one Khargosxh18 ships in `twrp_device_tree_peridot` and checks its
+sha256, or takes a binary given as an argument. Without it, `lunch` warns and
+a high-speed install stops before it writes anything.
+
 ## Boot patch level
 
 Keymaster stores the highest `os_patch_level` it has seen. If an image with a
@@ -201,6 +211,7 @@ not. `update_engine_sideload` needs it to install an A/B package.
 cd /nvme/ofox
 device/oneplus/ziti/tools/import-kernel.sh --build
 device/oneplus/ziti/tools/import-blobs.sh
+device/oneplus/ziti/tools/import-otaripper.sh
 device/oneplus/ziti/tools/check-sync.py
 source build/envsetup.sh
 lunch twrp_ziti-bp2a-userdebug
@@ -211,8 +222,8 @@ mka adbd vendorbootimage
 
 ## Safety
 
-- The scripts read the LineageOS, vendor and kernel trees and write only to
-  `prebuilt/`.
+- The scripts read the LineageOS, vendor and kernel trees, the stock dump and
+  the peridot tree, and write only to `prebuilt/`.
 - Nothing here flashes, erases or formats a partition, changes the bootloader
   lock state, vbmeta or the super metadata.
 - `FOX_PATCH_VBMETA_FLAG`, `OF_DISABLE_DM_VERITY*` and `OF_FORCE_DISABLE_*`

@@ -149,8 +149,15 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_
 # Recovery
 #
 
-# prebuilt/recovery/root holds the decryption blobs (tools/import-blobs.sh)
-TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH) $(DEVICE_PATH)/prebuilt
+# prebuilt/recovery/root holds the decryption blobs (tools/import-blobs.sh),
+# prebuilt/otaripper the high-speed flash extractor (tools/import-otaripper.sh)
+TARGET_RECOVERY_DEVICE_DIRS += \
+    $(DEVICE_PATH) \
+    $(DEVICE_PATH)/prebuilt \
+    $(DEVICE_PATH)/prebuilt/otaripper
+ifeq ($(wildcard $(DEVICE_PATH)/prebuilt/otaripper/PROVENANCE),)
+$(warning ziti: no otaripper, high-speed flash will fail. Run $(DEVICE_PATH)/tools/import-otaripper.sh)
+endif
 
 TARGET_OTA_ASSERT_DEVICE := ziti,OP5953L1
 TARGET_NO_BOOTLOADER := true

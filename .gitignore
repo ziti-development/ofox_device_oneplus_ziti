@@ -1,3 +1,4 @@
-# Kernel artifacts (tools/import-kernel.sh) and proprietary blobs
-# (tools/import-blobs.sh). Never commit either.
+# Kernel artifacts (tools/import-kernel.sh), proprietary blobs
+# (tools/import-blobs.sh) and otaripper (tools/import-otaripper.sh).
+# Never commit any of them.
 /prebuilt/
