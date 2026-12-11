@@ -3,8 +3,8 @@
 # The LineageOS recovery init files are installed unchanged to
 # /system/etc/init (see device.mk). This file only adds what OrangeFox needs
 # on top: the twrp-common decryption services, a stock Gatekeeper setting, the
-# boot control HAL and MTP. With the decryption import already present, twrp-common does not edit
-# it at build time.
+# boot control and health HALs and MTP. With the decryption import already
+# present, twrp-common does not edit it at build time.
 
 import /init.recovery.qcom_decrypt.rc
 
@@ -17,6 +17,11 @@ on init
     # Boot control, for update_engine_sideload and slot switching, as in the
     # dodge tree (vendor/etc/init/android.hardware.boot@1.1-service.rc).
     start vendor.boot-hal-1-1
+    # The recovery's VINTF manifest declares health@2.1, but OrangeFox's
+    # health-hal-2-1 is disabled and nothing starts it, so every health
+    # client waits for it forever. fastbootd asks for it before it sets up
+    # USB and never showed up on the host.
+    start health-hal-2-1
 
 # MTP with adb on the configfs gadget. When its UI starts, OrangeFox enables
 # MTP by setting sys.usb.config to none, then to mtp,adb. The recovery
