@@ -4,8 +4,8 @@
 # OrangeFox build settings for ziti. Sourced by build/envsetup.sh.
 #
 # ZITI_VARIANT picks the ROM the recovery is for (variant.mk): lineage-6.12
-# (default) or lineage-5.4. Export it before sourcing build/envsetup.sh, and
-# source it again after changing it.
+# (default), lineage-5.4 or lineage-5.4-dlkm. Export it before sourcing
+# build/envsetup.sh, and source it again after changing it.
 #
 # Not set on purpose (OrangeFox defaults keep them off): FOX_PATCH_VBMETA_FLAG,
 # OF_DISABLE_DM_VERITY*, OF_FORCE_DISABLE_*. The recovery does not patch AVB,
@@ -32,7 +32,7 @@ fi
 if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export ZITI_VARIANT=${ZITI_VARIANT:-lineage-6.12}
     case "$ZITI_VARIANT" in
-        lineage-6.12|lineage-5.4) ;;
+        lineage-6.12|lineage-5.4|lineage-5.4-dlkm) ;;
         *) echo "ziti: unknown ZITI_VARIANT '$ZITI_VARIANT'" >&2 ;;
     esac
     # Names the zip and image: OrangeFox-<version>_<variant>-...

@@ -1,0 +1,5 @@
+# Files copied unchanged from the LineageOS 5.4 device tree for ziti with
+# vendor_dlkm
+https://github.com/pjgowtham/android_device_oneplus_sm8350-common lineage-23.2 8e8157557548dfa3494335092af097fea2903df2
+fstab.default          init/fstab.default
+init.qcom.recovery.rc  init/init.qcom.recovery.rc

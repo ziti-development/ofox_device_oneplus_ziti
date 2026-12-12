@@ -41,3 +41,11 @@ genrule {
     cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' $(in) > $(out) && " +
         "! grep -q -e checkpoint=fs -e voldmanaged= $(out)",
 }
+
+genrule {
+    name: "gen_fstab_ziti_recovery_lineage_5_4_dlkm",
+    srcs: ["variants/lineage-5.4-dlkm/fstab.default"],
+    out: ["fstab.ziti.recovery"],
+    cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' $(in) > $(out) && " +
+        "! grep -q -e checkpoint=fs -e voldmanaged= $(out)",
+}
