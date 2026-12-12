@@ -62,11 +62,19 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_USE_XZ_UTILS=1
     export FOX_ASH_IS_BASH=1
 
-    # Display: 1080x2412 panel, 103 px cutout margin (TARGET_RECOVERY_UI_MARGIN_HEIGHT)
+    # Display: 1080x2412 panel, theme at 1080 px wide (1 theme px = 1 px).
+    # Status bar as in the LineageOS overlays: 123 px high
+    # (status_bar_height_portrait) and 70 px from either edge for the rounded
+    # corners (rounded_corner_content_padding; status_bar_padding_start/end
+    # are 0). The theme puts the right edge at 1060 - indent, so the right
+    # indent is 70 - 20. The punch hole sits in the middle
+    # (config_mainBuiltInDisplayCutout, x 505-575), so the clock may go left
+    # or right but not in the centre (OF_CLOCK_POS 1).
     export OF_SCREEN_H=2400
-    export OF_STATUS_H=103
-    export OF_STATUS_INDENT_LEFT=48
-    export OF_STATUS_INDENT_RIGHT=48
+    export OF_STATUS_H=123
+    export OF_STATUS_INDENT_LEFT=70
+    export OF_STATUS_INDENT_RIGHT=50
+    export OF_CLOCK_POS=1
     export OF_ALLOW_DISABLE_NAVBAR=0
 
     # Device identity for zip asserts
