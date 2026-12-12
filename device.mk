@@ -7,6 +7,10 @@
 
 LOCAL_PATH := device/oneplus/ziti
 
+# The ROM this recovery is for (variant.mk); variants/<variant>/device.mk,
+# included at the end, adds what the variants other than lineage-6.12 need.
+include $(LOCAL_PATH)/variant.mk
+
 # Virtual A/B (LineageOS)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
@@ -50,13 +54,19 @@ PRODUCT_PACKAGES += \
 # First-stage fstab in the vendor_boot ramdisk (LineageOS
 # fstab.default.vendor_ramdisk). The vendor_boot this tree builds is also the
 # one the ROM boots with, so it carries the ROM's first-stage fstab.
+ifeq ($(ZITI_VARIANT),lineage-6.12)
 PRODUCT_PACKAGES += \
     fstab.default.vendor_ramdisk
+endif
 
 # Recovery init files from the LineageOS tree (installed where LineageOS
-# installs their recovery variants)
+# installs their recovery variants). Other variants may bring their own
+# init.qcom.recovery.rc.
+ifeq ($(ZITI_VARIANT),lineage-6.12)
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/lineage/init.qcom.recovery.rc:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/init/init.qcom.recovery.rc \
+    $(LOCAL_PATH)/lineage/init.qcom.recovery.rc:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/init/init.qcom.recovery.rc
+endif
+PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/lineage/init.oplus.hw.rc:$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/init/init.oplus.hw.rc
 
 # Device node permissions from the LineageOS tree. qseecomd drops to the
@@ -75,3 +85,8 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
+
+# Variant additions (variant.mk)
+ifneq ($(ZITI_VARIANT),lineage-6.12)
+include $(LOCAL_PATH)/variants/$(ZITI_VARIANT)/device.mk
+endif

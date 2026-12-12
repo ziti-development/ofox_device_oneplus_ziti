@@ -12,6 +12,11 @@
 
 DEVICE_PATH := device/oneplus/ziti
 
+# The ROM this recovery is for (variant.mk). The values below are those of
+# the default, lineage-6.12; variants/<variant>/BoardConfig.mk, included at
+# the end, overrides them for the others.
+include $(DEVICE_PATH)/variant.mk
+
 #
 # LineageOS device tree
 #
@@ -122,6 +127,7 @@ VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 # came from.
 #
 
+ifeq ($(ZITI_VARIANT),lineage-6.12)
 ZITI_KERNEL_DIR := $(DEVICE_PATH)/prebuilt/kernel
 
 ifeq ($(wildcard $(ZITI_KERNEL_DIR)/PROVENANCE),)
@@ -137,6 +143,7 @@ endif
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(sort $(wildcard $(ZITI_KERNEL_DIR)/vendor_ramdisk/*.ko))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load))
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load.recovery))
+endif # lineage-6.12
 
 #
 # Recovery
@@ -217,3 +224,10 @@ TW_EXTRA_LANGUAGES := true
 TW_DEFAULT_LANGUAGE := en
 TW_USE_TOOLBOX := true
 TW_DEVICE_VERSION := ziti
+
+#
+# Variant overrides (variant.mk)
+#
+ifneq ($(ZITI_VARIANT),lineage-6.12)
+include $(DEVICE_PATH)/variants/$(ZITI_VARIANT)/BoardConfig.mk
+endif

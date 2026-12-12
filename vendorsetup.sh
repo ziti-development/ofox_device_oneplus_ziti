@@ -3,6 +3,10 @@
 #
 # OrangeFox build settings for ziti. Sourced by build/envsetup.sh.
 #
+# ZITI_VARIANT picks the ROM the recovery is for (variant.mk), lineage-6.12
+# by default. Export it before sourcing build/envsetup.sh, and source it
+# again after changing it.
+#
 # Not set on purpose (OrangeFox defaults keep them off): FOX_PATCH_VBMETA_FLAG,
 # OF_DISABLE_DM_VERITY*, OF_FORCE_DISABLE_*. The recovery does not patch AVB,
 # DM-verity or forced encryption. tools/check-sync.py fails if one is enabled.
@@ -26,6 +30,14 @@ if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" ]; then
 fi
 
 if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
+    export ZITI_VARIANT=${ZITI_VARIANT:-lineage-6.12}
+    case "$ZITI_VARIANT" in
+        lineage-6.12) ;;
+        *) echo "ziti: unknown ZITI_VARIANT '$ZITI_VARIANT'" >&2 ;;
+    esac
+    # Names the zip and image: OrangeFox-<version>_<variant>-...
+    export FOX_VARIANT="$ZITI_VARIANT"
+
     # Virtual A/B, recovery in a header v3 vendor_boot (as the LineageOS tree)
     export FOX_AB_DEVICE=1
     export FOX_VIRTUAL_AB_DEVICE=1
