@@ -56,8 +56,9 @@ PRODUCT_PACKAGES += \
 
 # First-stage fstab in the vendor_boot ramdisk (LineageOS
 # fstab.default.vendor_ramdisk). The vendor_boot this tree builds is also the
-# one the ROM boots with, so it carries the ROM's first-stage fstab.
-ifeq ($(ZITI_VARIANT),lineage-6.12)
+# one the ROM boots with, so it carries the ROM's first-stage fstab, picked
+# per variant in Android.bp. Stock keeps its own vendor_boot.
+ifneq ($(ZITI_VARIANT),stock)
 PRODUCT_PACKAGES += \
     fstab.default.vendor_ramdisk
 endif

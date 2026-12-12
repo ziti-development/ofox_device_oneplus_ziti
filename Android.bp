@@ -6,10 +6,15 @@ soong_namespace {
 }
 
 // Same module as device/oneplus/ziti/init/Android.bp, from the
-// verbatim copy in lineage/.
+// verbatim copy in lineage/. The 5.4 variants take theirs from variants/
+// (ziti/variant is ZITI_VARIANT, BoardConfig.mk).
 prebuilt_etc {
     name: "fstab.default",
-    src: "lineage/fstab.default",
+    src: select(soong_config_variable("ziti", "variant"), {
+        "lineage-5.4": "variants/lineage-5.4/fstab.default",
+        "lineage-5.4-dlkm": "variants/lineage-5.4-dlkm/fstab.default",
+        default: "lineage/fstab.default",
+    }),
     vendor: true,
     vendor_ramdisk_available: true,
 }

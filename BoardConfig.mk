@@ -16,6 +16,8 @@ DEVICE_PATH := device/oneplus/ziti
 # the default, lineage-6.12; variants/<variant>/BoardConfig.mk, included at
 # the end, overrides them for the others.
 include $(DEVICE_PATH)/variant.mk
+# For Android.bp: select(soong_config_variable("ziti", "variant"), ...)
+$(call soong_config_set,ziti,variant,$(ZITI_VARIANT))
 
 #
 # LineageOS device tree
