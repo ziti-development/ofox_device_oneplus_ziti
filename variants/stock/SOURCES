@@ -1,0 +1,4 @@
+# Files copied unchanged from the OxygenOS dump the stock kernel was
+# imported from (prebuilt/kernel-stock/PROVENANCE)
+CPH2569_15.0.0.2001(EX01), vendor qti/lahaina/lahaina:12/UKQ1.230924.001/1790571039430:user/release-keys
+fstab.default  vendor/etc/fstab.default

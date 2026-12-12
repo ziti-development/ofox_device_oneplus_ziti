@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The ADSP, which the battery needs, as the stock recovery starts it (stock
+# boot ramdisk system/etc/init/hw/init.rc, OPLUS_FEATURE_CHG_BASIC). On the
+# stock 5.4 kernel the ADSP loader and the audio drivers it needs are
+# modules, kept in the boot ramdisk and not in the stock vendor_boot;
+# tools/import-rom-kernel.sh copies them from the stock boot.img. They load
+# before the modem partition is mounted at /firmware (post-fs,
+# init.recovery.qcom.rc); the dev.mnt.blk.firmware trigger of
+# init.qcom.recovery.rc then boots the ADSP. gpr_dlkm and spf_core_dlkm,
+# which the stock list also names, do not exist on this device.
+
+on fs
+    insmod /vendor/lib/modules/q6_pdr_dlkm.ko
+    insmod /vendor/lib/modules/q6_notifier_dlkm.ko
+    insmod /vendor/lib/modules/snd_event_dlkm.ko
+    insmod /vendor/lib/modules/apr_dlkm.ko
+    insmod /vendor/lib/modules/adsp_loader_dlkm.ko

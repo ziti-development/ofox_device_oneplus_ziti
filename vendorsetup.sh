@@ -4,8 +4,8 @@
 # OrangeFox build settings for ziti. Sourced by build/envsetup.sh.
 #
 # ZITI_VARIANT picks the ROM the recovery is for (variant.mk): lineage-6.12
-# (default), lineage-5.4 or lineage-5.4-dlkm. Export it before sourcing
-# build/envsetup.sh, and source it again after changing it.
+# (default), lineage-5.4, lineage-5.4-dlkm or stock. Export it before
+# sourcing build/envsetup.sh, and source it again after changing it.
 #
 # Not set on purpose (OrangeFox defaults keep them off): FOX_PATCH_VBMETA_FLAG,
 # OF_DISABLE_DM_VERITY*, OF_FORCE_DISABLE_*. The recovery does not patch AVB,
@@ -32,16 +32,27 @@ fi
 if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export ZITI_VARIANT=${ZITI_VARIANT:-lineage-6.12}
     case "$ZITI_VARIANT" in
-        lineage-6.12|lineage-5.4|lineage-5.4-dlkm) ;;
+        lineage-6.12|lineage-5.4|lineage-5.4-dlkm|stock) ;;
         *) echo "ziti: unknown ZITI_VARIANT '$ZITI_VARIANT'" >&2 ;;
     esac
     # Names the zip and image: OrangeFox-<version>_<variant>-...
     export FOX_VARIANT="$ZITI_VARIANT"
 
-    # Virtual A/B, recovery in a header v3 vendor_boot (as the LineageOS trees)
+    # Virtual A/B. The recovery is in a header v3 vendor_boot (as the
+    # LineageOS trees), except on stock, where it is in boot as OxygenOS keeps
+    # it (variants/stock).
     export FOX_AB_DEVICE=1
     export FOX_VIRTUAL_AB_DEVICE=1
-    export FOX_VENDOR_BOOT_RECOVERY=1
+    if [ "$ZITI_VARIANT" = stock ]; then
+        unset FOX_VENDOR_BOOT_RECOVERY
+        # What FOX_VENDOR_BOOT_RECOVERY turns on for the other variants
+        # (bootable/recovery/orangefox.mk), so that all build the same
+        # feature set
+        export FOX_VANILLA_BUILD=1
+        export OF_NO_SPLASH_CHANGE=1
+    else
+        export FOX_VENDOR_BOOT_RECOVERY=1
+    fi
 
     # Tools
     export FOX_USE_BASH_SHELL=1

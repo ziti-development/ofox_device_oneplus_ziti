@@ -49,3 +49,16 @@ genrule {
     cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' $(in) > $(out) && " +
         "! grep -q -e checkpoint=fs -e voldmanaged= $(out)",
 }
+
+// Stock: also without
+// - the my_* partitions and their bind mounts (fs type none): OxygenOS
+//   mounts them under /mnt/vendor and binds them to /my_*; the recovery
+//   neither needs them nor can name nested mount points (see above).
+// - the two oplusreserve2 mounts, nested mount points of one partition.
+genrule {
+    name: "gen_fstab_ziti_recovery_stock",
+    srcs: ["variants/stock/fstab.default"],
+    out: ["fstab.ziti.recovery"],
+    cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' -e '/my_/d' -e '/oplusreserve/d' $(in) > $(out) && " +
+        "! grep -q -e checkpoint=fs -e voldmanaged= -e my_ -e oplusreserve $(out)",
+}

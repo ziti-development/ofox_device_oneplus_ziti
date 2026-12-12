@@ -11,9 +11,12 @@ LOCAL_PATH := device/oneplus/ziti
 # included at the end, adds what the variants other than lineage-6.12 need.
 include $(LOCAL_PATH)/variant.mk
 
-# Virtual A/B (LineageOS)
+# Virtual A/B (LineageOS). Stock has no vendor_boot ramdisk of its own here
+# and no compressed snapshots (variants/stock/device.mk).
+ifneq ($(ZITI_VARIANT),stock)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
+endif
 
 # Storage (LineageOS)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
@@ -60,7 +63,7 @@ PRODUCT_PACKAGES += \
 endif
 
 # Recovery init files from the LineageOS tree (installed where LineageOS
-# installs their recovery variants). Other variants may bring their own
+# installs their recovery variants). The 5.4 kernel variants bring their own
 # init.qcom.recovery.rc.
 ifeq ($(ZITI_VARIANT),lineage-6.12)
 PRODUCT_COPY_FILES += \

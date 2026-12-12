@@ -17,13 +17,14 @@
 #   lineage-5.4-dlkm  LineageOS-based ROMs with the 5.4 kernel and
 #                     vendor_dlkm (pjgowtham device trees). Recovery in
 #                     vendor_boot.
+#   stock             OxygenOS. Recovery in boot, the stock vendor_boot stays.
 #
 # The other variants take their kernel from the ROM's own images
 # (tools/import-rom-kernel.sh) and their fstab and recovery init from
 # variants/<variant>.
 #
 
-ZITI_VARIANTS := lineage-6.12 lineage-5.4 lineage-5.4-dlkm
+ZITI_VARIANTS := lineage-6.12 lineage-5.4 lineage-5.4-dlkm stock
 ZITI_VARIANT ?= lineage-6.12
 
 ifeq ($(filter $(ZITI_VARIANT),$(ZITI_VARIANTS)),)
