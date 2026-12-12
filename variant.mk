@@ -11,9 +11,16 @@
 #   lineage-6.12      LineageOS with the ACK 6.12 kernel (this tree's base,
 #                     the default). Recovery in vendor_boot. Kernel from
 #                     tools/import-kernel.sh.
+#   lineage-5.4       LineageOS-based ROMs with the 5.4 kernel and no
+#                     vendor_dlkm (ziti-resources device trees). Recovery in
+#                     vendor_boot.
+#
+# The other variants take their kernel from the ROM's own images
+# (tools/import-rom-kernel.sh) and their fstab and recovery init from
+# variants/<variant>.
 #
 
-ZITI_VARIANTS := lineage-6.12
+ZITI_VARIANTS := lineage-6.12 lineage-5.4
 ZITI_VARIANT ?= lineage-6.12
 
 ifeq ($(filter $(ZITI_VARIANT),$(ZITI_VARIANTS)),)

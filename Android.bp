@@ -30,3 +30,14 @@ genrule {
     cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' $(in) > $(out) && " +
         "! grep -q -e checkpoint=fs -e voldmanaged= $(out)",
 }
+
+// The recovery fstabs of the other variants (variant.mk), made the same way
+// from their first-stage fstabs. Separate genrules, one per variant: each
+// variant's BoardConfig.mk names its own in TARGET_RECOVERY_FSTAB_GENRULE.
+genrule {
+    name: "gen_fstab_ziti_recovery_lineage_5_4",
+    srcs: ["variants/lineage-5.4/fstab.default"],
+    out: ["fstab.ziti.recovery"],
+    cmd: "sed -e 's/,checkpoint=fs//' -e '/voldmanaged=/d' $(in) > $(out) && " +
+        "! grep -q -e checkpoint=fs -e voldmanaged= $(out)",
+}
