@@ -18,7 +18,7 @@ Checks:
             product has an equivalent here
   files     lineage/* are byte-identical to their LineageOS sources
   vintf     recovery HAL entries match the LineageOS manifest
-  kernel    prebuilt/kernel was imported from the current kernel repositories
+  kernel    prebuilt/kernel is the ROM's prebuilt kernel (device/oneplus/ziti-kernel)
   patch     the OrangeFox boot patch level is not newer than the ROM's
   safety    no AVB or encryption patching enabled, no binaries tracked in git
 
@@ -39,7 +39,7 @@ FOX_TOP = os.path.abspath(os.path.join(TREE, "..", "..", ".."))
 
 LINEAGE_DEVICE = "device/oneplus/ziti"
 KERNEL_PLATFORM = "kernel/platform/kernel-6.12"
-KERNEL_INTEGRATION = "vendor/oneplus/sm7325"
+ROM_KERNEL = "device/oneplus/ziti-kernel"
 
 # lineage/<name> <- LineageOS file
 VERBATIM = {
@@ -51,6 +51,7 @@ VERBATIM = {
 
 # BoardConfig variables repeated here with the same value
 BOARD_SYNCED = """
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES
 AB_OTA_UPDATER AB_OTA_PARTITIONS
 TARGET_ARCH TARGET_ARCH_VARIANT TARGET_CPU_ABI TARGET_CPU_VARIANT
 TARGET_2ND_ARCH TARGET_2ND_CPU_ABI TARGET_2ND_CPU_ABI2
@@ -91,16 +92,22 @@ BOARD_PENDING = {}
 BOARD_MAPPED = {
     "TARGET_RECOVERY_FSTAB": "TARGET_RECOVERY_FSTAB_GENRULE: lineage/fstab.default (checked byte for byte) "
                              "without checkpoint=fs and the voldmanaged entries",
-    "TARGET_KERNEL_SOURCE": "kernel comes from ziti_dist (kernel check)",
-    "TARGET_KERNEL_CONFIG": "kernel comes from ziti_dist (kernel check)",
-    "TARGET_KERNEL_NO_GCC": "kernel comes from ziti_dist (kernel check)",
-    "TARGET_KERNEL_VERSION": "kernel comes from ziti_dist (kernel check)",
-    "TARGET_KERNEL_PLATFORM_TARGET": "kernel comes from ziti_dist (kernel check)",
-    "TARGET_KERNEL_MIXED_MODE": "kernel comes from ziti_dist (kernel check)",
-    "ZITI_KERNEL_LISTS": "module lists from the kernel integration (kernel check)",
-    "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "module lists from the kernel integration (kernel check)",
-    "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "module lists from the kernel integration (kernel check)",
-    "BOOT_KERNEL_MODULES": "module lists from the kernel integration (kernel check)",
+    "ZITI_KERNEL_PATH": "kernel files from the ROM's ziti-kernel (kernel check)",
+    "TARGET_PREBUILT_KERNEL": "kernel files from the ROM's ziti-kernel (kernel check)",
+    "BOARD_PREBUILT_DTBIMAGE_DIR": "kernel files from the ROM's ziti-kernel (kernel check)",
+    "BOARD_PREBUILT_DTBOIMAGE": "kernel files from the ROM's ziti-kernel (kernel check)",
+    "TARGET_KERNEL_SOURCE": "ROM kernel header shim; the recovery builds no kernel headers",
+    "TARGET_KERNEL_CONFIG": "ROM kernel header shim; the recovery builds no kernel headers",
+    "TARGET_FORCE_PREBUILT_KERNEL": "ROM kernel header shim; the recovery builds no kernel headers",
+    "TARGET_KERNEL_NO_GCC": "the recovery builds no kernel",
+    "TARGET_KERNEL_VERSION": "the recovery builds no kernel",
+    "ZITI_KERNEL_MODULES": "module lists from the ROM's ziti-kernel (kernel check)",
+    "BOARD_VENDOR_RAMDISK_KERNEL_MODULES": "module lists from the ROM's ziti-kernel (kernel check)",
+    "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "module lists from the ROM's ziti-kernel (kernel check)",
+    "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "module lists from the ROM's ziti-kernel (kernel check)",
+    "BOARD_SYSTEM_KERNEL_MODULES": "system_dlkm modules; the recovery does not build system_dlkm",
+    "BOARD_VENDOR_KERNEL_MODULES": "vendor_dlkm modules; the recovery does not mount vendor_dlkm",
+    "BOARD_DO_NOT_STRIP_VENDOR_MODULES": "vendor_dlkm modules; the recovery does not mount vendor_dlkm",
     "BOARD_VENDOR_KERNEL_MODULES_LOAD": "vendor_dlkm load list; the recovery does not mount vendor_dlkm",
 }
 
@@ -357,65 +364,80 @@ def check_vintf(lineage):
         report("OK", "vintf", f"{len(fox.findall('hal'))} HAL entries match")
 
 
-def strip_list(path):
-    return [l for l in (re.sub(r"#.*", "", x).strip() for x in open(path)) if l]
-
-
 def check_kernel(lineage):
     plat = os.path.join(lineage, KERNEL_PLATFORM)
-    lin, _ = parse_mk([os.path.join(lineage, LINEAGE_DEVICE, "BoardConfigCommon.mk"),
-                       os.path.join(lineage, LINEAGE_DEVICE, "BoardConfig.mk")])
+    rom = os.path.join(lineage, ROM_KERNEL)
     prov_path = os.path.join(TREE, "prebuilt", "kernel", "PROVENANCE")
     if not os.path.exists(prov_path):
-        report("FAIL", "kernel", "prebuilt/kernel not imported; run tools/import-kernel.sh --build")
+        report("FAIL", "kernel", "prebuilt/kernel not imported; run tools/import-kernel.sh")
         return
     prov = open(prov_path).read()
     release = re.search(r"^release: (.*)$", prov, re.M).group(1)
+    m = re.search(r"^rom kernel: (\S+) (\d+)$", prov, re.M)
+    if not m:
+        report("FAIL", "kernel", f"prebuilt/kernel is {release} from a ziti_dist, not the ROM's "
+               f"{ROM_KERNEL}; run tools/import-kernel.sh")
+        return
     bad = 0
-    for m in re.finditer(r"^repo: (\S+) (\S+) (\d+)$", prov, re.M):
-        repo, rev, dirty = m.group(1), m.group(2), int(m.group(3))
-        cur = git(os.path.join(plat, repo), "rev-parse", "HEAD")
-        if cur != rev:
-            report("FAIL", "kernel", f"{repo}: imported at {rev[:12]}, now {(cur or '?')[:12]}; re-import")
-            bad += 1
-        if dirty:
-            report("WARN", "kernel", f"{repo} had {dirty} uncommitted changes at import")
-        if git(os.path.join(plat, repo), "status", "--porcelain"):
-            report("WARN", "kernel", f"{repo} has uncommitted changes now")
-    if "built by import-kernel.sh: no" in prov:
-        report("WARN", "kernel", "imported from an external dist; its revisions are not known")
-    integ = os.path.join(plat, KERNEL_INTEGRATION, "ziti")
-    for src, dst in (("modules.vendor_ramdisk", "modules.load"),
-                     ("modules.vendor_ramdisk.recovery", "modules.load.recovery")):
-        imported = os.path.join(TREE, "prebuilt", "kernel", "vendor_ramdisk", dst)
-        if strip_list(os.path.join(integ, src)) != strip_list(imported):
-            report("FAIL", "kernel", f"vendor_ramdisk/{dst} differs from {KERNEL_INTEGRATION}/ziti/{src}; re-import")
+    rev, dirty = m.group(1), int(m.group(2))
+    cur = git(rom, "rev-parse", "HEAD")
+    if cur != rev:
+        report("FAIL", "kernel", f"{ROM_KERNEL}: imported at {rev[:12]}, now {(cur or '?')[:12]}; re-import")
+        bad += 1
+    if dirty:
+        report("WARN", "kernel", f"{ROM_KERNEL} had {dirty} uncommitted changes at import")
+    # The same files as the ROM installs, byte for byte
+    fox = os.path.join(TREE, "prebuilt", "kernel")
+    pairs = [("Image", "Image"), ("dtbo.img", "dtbo.img"),
+             ("vendor_ramdisk/modules.load", "modules/vendor_ramdisk.modules.load"),
+             ("vendor_ramdisk/modules.load.recovery", "modules/vendor_ramdisk.modules.load.recovery")]
+    dtbs = sorted(os.listdir(os.path.join(rom, "dtb")))
+    if sorted(os.listdir(os.path.join(fox, "dtb"))) != dtbs:
+        report("FAIL", "kernel", f"dtb/ differs from {ROM_KERNEL}/dtb; re-import")
+        bad += 1
+    pairs += [(f"dtb/{d}", f"dtb/{d}") for d in dtbs]
+    mods = sorted({l.strip() for f in ("vendor_ramdisk.modules.load", "vendor_ramdisk.modules.load.recovery")
+                   for l in open(os.path.join(rom, "modules", f)) if l.strip()})
+    if sorted(f for f in os.listdir(os.path.join(fox, "vendor_ramdisk")) if f.endswith(".ko")) != mods:
+        report("FAIL", "kernel", "vendor_ramdisk/ modules differ from the ROM's vendor_ramdisk lists; re-import")
+        bad += 1
+    pairs += [(f"vendor_ramdisk/{k}", f"modules/{k}") for k in mods]
+    for f, r in pairs:
+        if not (os.path.exists(os.path.join(fox, f)) and os.path.exists(os.path.join(rom, r))
+                and filecmp.cmp(os.path.join(fox, f), os.path.join(rom, r), shallow=False)):
+            report("FAIL", "kernel", f"{f} differs from {ROM_KERNEL}/{r}; re-import")
             bad += 1
     if not bad:
-        report("OK", "kernel", f"prebuilt/kernel is {release} from the current kernel repositories")
-    src = lin.get("TARGET_KERNEL_SOURCE")
-    if src == KERNEL_INTEGRATION + "/ziti" and lin.get("TARGET_KERNEL_PLATFORM_TARGET") == "ziti":
-        report("OK", "kernel", "LineageOS builds the same ziti_dist")
-    else:
-        report("NOTE", "kernel", f"LineageOS still builds TARGET_KERNEL_SOURCE={src}; "
-               "ROM and recovery kernels differ until the device tree switches to ziti_dist")
-        return
-    # The LineageOS vendor_boot takes its lists from the same kernel files
-    lists = os.path.join(KERNEL_PLATFORM, KERNEL_INTEGRATION, "ziti")
-    if lin.get("ZITI_KERNEL_LISTS") != lists:
-        report("FAIL", "kernel", f"LineageOS ZITI_KERNEL_LISTS is '{lin.get('ZITI_KERNEL_LISTS')}', expected '{lists}'")
-        return
+        report("OK", "kernel", f"prebuilt/kernel is the ROM's {release} ({ROM_KERNEL} {rev[:12]})")
+    # The ROM's prebuilt against the kernel tree
+    rom_prov = open(os.path.join(rom, "PROVENANCE")).read()
+    moved = []
+    for m in re.finditer(r"^(\S+): ([0-9a-f]{40})", rom_prov, re.M):
+        repo, built = m.group(1), m.group(2)
+        now = git(os.path.join(plat, repo), "rev-parse", "HEAD")
+        if now != built:
+            moved.append(f"{repo} {built[:12]} -> {(now or '?')[:12]}")
+    if moved:
+        report("NOTE", "kernel", f"the kernel tree moved past the ROM's prebuilt ({', '.join(moved)}); "
+               f"{ROM_KERNEL}/update-prebuilts.sh --build, then re-import")
+    # The LineageOS BoardConfig installs that prebuilt with its lists
+    lin, _ = parse_mk([os.path.join(lineage, LINEAGE_DEVICE, "BoardConfigCommon.mk"),
+                       os.path.join(lineage, LINEAGE_DEVICE, "BoardConfig.mk")])
     want = {
-        "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "modules.vendor_ramdisk",
-        "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "modules.vendor_ramdisk.recovery",
+        "ZITI_KERNEL_PATH": "$(DEVICE_PATH)-kernel",
+        "TARGET_PREBUILT_KERNEL": "$(ZITI_KERNEL_PATH)/Image",
+        "BOARD_PREBUILT_DTBIMAGE_DIR": "$(ZITI_KERNEL_PATH)/dtb",
+        "BOARD_PREBUILT_DTBOIMAGE": "$(ZITI_KERNEL_PATH)/dtbo.img",
+        "BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD": "$(call ziti-kernel-list,vendor_ramdisk.modules.load)",
+        "BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD": "$(call ziti-kernel-list,vendor_ramdisk.modules.load.recovery)",
     }
     bad = 0
-    for var, f in want.items():
-        if lin.get(var) != f"$(call ziti-kernel-list,{f})":
-            report("FAIL", "kernel", f"LineageOS {var} is '{lin.get(var)}', expected the kernel list {f}")
+    for var, val in want.items():
+        if lin.get(var) != val:
+            report("FAIL", "kernel", f"LineageOS {var} is '{lin.get(var)}', expected '{val}'")
             bad += 1
     if not bad:
-        report("OK", "kernel", "LineageOS vendor_boot uses the same kernel module lists")
+        report("OK", "kernel", f"LineageOS installs {ROM_KERNEL} with the same vendor_boot lists")
 
 
 def patch_level(top, vendor):

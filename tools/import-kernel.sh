@@ -3,25 +3,30 @@
 #
 # Import the ACK 6.12 kernel for ziti into prebuilt/kernel (not in git).
 #
-# usage: tools/import-kernel.sh --build      build ziti_dist, then import it
-#        tools/import-kernel.sh DIST         import an existing ziti_dist
+# usage: tools/import-kernel.sh           import the ROM's prebuilt kernel
+#        tools/import-kernel.sh --build   build ziti_dist, then import it
+#        tools/import-kernel.sh DIST      import an existing ziti_dist
 #
-# LINEAGE_TOP (default /nvme/lunaris) is the LineageOS tree that holds the
-# kernel platform tree at kernel/platform/kernel-6.12. --build runs the same
-# Kleaf target and stamp settings as vendor/lineage/build/tasks/kernel.mk,
-# into prebuilt/dist.
+# LINEAGE_TOP (default /nvme/lunaris) is the LineageOS tree. By default the
+# kernel comes from its device/oneplus/ziti-kernel, the prebuilt the ROM
+# installs, so the recovery runs the ROM's kernel, DTB, dtbo and vendor_boot
+# modules. --build and DIST take a ziti_dist from kernel/platform/kernel-6.12
+# instead, to try a kernel before it reaches the ROM; --build runs the same
+# Kleaf target and stamp settings as ziti-kernel's update-prebuilts.sh, into
+# prebuilt/dist.
 #
-# Imported: Image, the dist's *.dtb, dtbo.img packed from the dist's *.dtbo
-# (only when the dist has overlays), and the vendor_boot ramdisk
-# modules named in vendor_ramdisk.modules.load{,.recovery}. PROVENANCE records
-# the kernel release, the kernel repository revisions and SHA-256 sums;
-# tools/check-sync.py compares it with the kernel tree.
+# Imported: Image, the *.dtb, dtbo.img (the ROM's, or packed from the dist's
+# *.dtbo when it has overlays), and the vendor_boot ramdisk modules named in
+# vendor_ramdisk.modules.load{,.recovery}. PROVENANCE records the kernel
+# release, where it came from and SHA-256 sums; tools/check-sync.py compares
+# it with the ROM's ziti-kernel.
 set -euo pipefail
 
 TREE=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 FOX_TOP=$(cd "$TREE/../../.." && pwd)
 LINEAGE_TOP=${LINEAGE_TOP:-/nvme/lunaris}
 PLAT=$LINEAGE_TOP/kernel/platform/kernel-6.12
+ROM_KERNEL=$LINEAGE_TOP/device/oneplus/ziti-kernel
 OUT=$TREE/prebuilt/kernel
 MKDTBOIMG=$FOX_TOP/system/libufdt/utils/src/mkdtboimg.py
 # Every repository ziti_dist is built from: ACK, the AOSP build rules and the
@@ -31,9 +36,33 @@ KERNEL_REPOS="common build/kernel build/bazel_common_rules vendor/oneplus/sm7325
 
 die() { echo "import-kernel: $*" >&2; exit 1; }
 
-[ $# = 1 ] || die "usage: $0 --build | DIST"
+[ $# -le 1 ] || die "usage: $0 [--build | DIST]"
 built=no
-if [ "$1" = --build ]; then
+if [ $# = 0 ]; then
+    [ -s "$ROM_KERNEL/Image" ] || die "$ROM_KERNEL: no prebuilt kernel"
+    cd "$ROM_KERNEL"
+    release=$(sed -n 's/^release: //p' PROVENANCE)
+    [ -n "$release" ] || die "$ROM_KERNEL/PROVENANCE: no release"
+    rev=$(git rev-parse HEAD)
+    dirty=$(git status --porcelain | wc -l)
+    rm -rf "$OUT"
+    mkdir -p "$OUT/dtb" "$OUT/vendor_ramdisk"
+    cp Image dtbo.img "$OUT/"
+    cp dtb/*.dtb "$OUT/dtb/"
+    cp modules/vendor_ramdisk.modules.load "$OUT/vendor_ramdisk/modules.load"
+    cp modules/vendor_ramdisk.modules.load.recovery "$OUT/vendor_ramdisk/modules.load.recovery"
+    for m in $(sort -u modules/vendor_ramdisk.modules.load modules/vendor_ramdisk.modules.load.recovery); do
+        cp "modules/$m" "$OUT/vendor_ramdisk/"
+    done
+    {
+        echo "release: $release"
+        echo "rom kernel: $rev $dirty"
+        (cd "$OUT" && find . -type f ! -name PROVENANCE | sort | sed 's|^\./||' | xargs sha256sum)
+    } > "$OUT/PROVENANCE.tmp"
+    mv "$OUT/PROVENANCE.tmp" "$OUT/PROVENANCE"
+    echo "imported $release from $ROM_KERNEL ($rev) into $OUT"
+    exit 0
+elif [ "$1" = --build ]; then
     DIST=$TREE/prebuilt/dist
     manifest=$TREE/prebuilt/kernel-manifest.xml
     mkdir -p "$TREE/prebuilt"

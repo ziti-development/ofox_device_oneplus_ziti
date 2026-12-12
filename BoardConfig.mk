@@ -119,19 +119,19 @@ BOOT_SECURITY_PATCH := 2025-06-01
 VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 
 #
-# Kernel from the ACK 6.12 integration (ziti_dist)
+# Kernel: the ROM's prebuilt ACK 6.12 kernel (device/oneplus/ziti-kernel)
 #
-# tools/import-kernel.sh copies the kernel image, the DTB, the dtbo image (when
-# the dist has overlays) and the vendor_boot ramdisk modules with their lists
-# from one ziti_dist into prebuilt/kernel (not in git) and records where they
-# came from.
+# tools/import-kernel.sh copies the kernel image, the DTB, the dtbo image and
+# the vendor_boot ramdisk modules with their lists from the LineageOS tree's
+# ziti-kernel (or, to try a kernel, from a ziti_dist) into prebuilt/kernel
+# (not in git) and records where they came from.
 #
 
 ifeq ($(ZITI_VARIANT),lineage-6.12)
 ZITI_KERNEL_DIR := $(DEVICE_PATH)/prebuilt/kernel
 
 ifeq ($(wildcard $(ZITI_KERNEL_DIR)/PROVENANCE),)
-$(error ziti: no kernel in $(ZITI_KERNEL_DIR). Run $(DEVICE_PATH)/tools/import-kernel.sh --build)
+$(error ziti: no kernel in $(ZITI_KERNEL_DIR). Run $(DEVICE_PATH)/tools/import-kernel.sh)
 endif
 
 TARGET_PREBUILT_KERNEL := $(ZITI_KERNEL_DIR)/Image
@@ -143,6 +143,8 @@ endif
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(sort $(wildcard $(ZITI_KERNEL_DIR)/vendor_ramdisk/*.ko))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load))
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load.recovery))
+# Installed as Kleaf signed them, as in the ROM's vendor_boot
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 endif # lineage-6.12
 
 #
