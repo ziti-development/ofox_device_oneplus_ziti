@@ -28,3 +28,5 @@ BOARD_KERNEL_CMDLINE := $(strip $(shell cat $(ZITI_KERNEL_DIR)/cmdline))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(sort $(wildcard $(ZITI_KERNEL_DIR)/vendor_ramdisk/*.ko))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(or $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load)),false)
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(ZITI_KERNEL_DIR)/vendor_ramdisk/modules.load.recovery))
+
+TW_NO_SCREEN_BLANK := true
