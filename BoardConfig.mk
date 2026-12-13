@@ -58,6 +58,13 @@ TARGET_2ND_CPU_VARIANT := cortex-a76
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := lahaina
 
+# Encryption
+PLATFORM_VERSION := 99.87.36
+PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
+PLATFORM_SECURITY_PATCH := 2099-12-31
+VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
+BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
+
 # Kernel
 BOARD_BOOT_HEADER_VERSION := 3
 BOARD_KERNEL_BASE := 0x00000000
@@ -177,6 +184,8 @@ TW_USE_FSCRYPT_POLICY := 2
 # Decrypt with the recovery's fstab (no checkpoint=fs, Android.bp) instead of
 # the ROM's /vendor/etc/fstab.default, which has the same entries.
 TW_SKIP_ADDITIONAL_FSTAB := true
+TW_OVERRIDE_SYSTEM_PROPS := "ro.build.version.release;ro.build.version.security_patch;ro.vendor.build.security_patch"
+TW_OVERRIDE_PROPS_ADDITIONAL_PARTITIONS := /vendor
 
 #
 # libsysutils: the recovery binary links it when built with
