@@ -13,6 +13,10 @@ $(call inherit-product, vendor/twrp/config/common.mk)
 
 $(call inherit-product, device/oneplus/ziti/device.mk)
 
+ifneq ($(ZITI_VARIANT),lineage-6.12)
+PRODUCT_ENABLE_UFFD_GC := true
+endif
+
 PRODUCT_NAME := twrp_ziti
 PRODUCT_DEVICE := ziti
 PRODUCT_MANUFACTURER := OnePlus
